@@ -631,6 +631,8 @@ const FlowerShopGame = (() => {
   const REDUCED_GROW_TIME = 500;
   const WATERINGS_NEEDED = 3;
   const GARDEN_POT_COUNT = 6;
+  const STORAGE_KEY = "fiori.v1";
+  const SHOP_PLACES = ["nursery", "crossing", "garden"];
   const WIDE_MIN_WIDTH = 1000;
   const WIDE_MIN_HEIGHT = 701;
   const SEARCH_TIME = 1300;
@@ -670,6 +672,7 @@ const FlowerShopGame = (() => {
     card: null
   });
   let storedState = createInitialState();
+  let isProgressKept = false;
   let refreshGame = () => {};
 
   /** Returns a copy of the whole game state. */
@@ -680,6 +683,49 @@ const FlowerShopGame = (() => {
   /** Replaces the whole game state with a copy of the given one. */
   function saveState(nextState) {
     storedState = structuredClone(nextState);
+    if (!isProgressKept) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(storedState));
+    } catch {}
+  }
+
+  const asList = (value) => Array.isArray(value) ? value : [];
+  const keepKnown = (ids, knownIds) => [...new Set(asList(ids))].filter((id) => knownIds.has(id));
+  const restorePots = (pots, allowedIds) => Array.from({ length: GARDEN_POT_COUNT }, (_, index) => allowedIds.includes(asList(pots)[index]) ? pots[index] : null);
+
+  /** Builds a playable state from saved progress: drops unknown items and closes anything left halfway. */
+  function restoreState(savedState) {
+    const initialState = createInitialState();
+    const saved = savedState ?? {};
+    const foundSeeds = keepKnown([...initialState.foundSeeds, ...asList(saved.foundSeeds)], seedById);
+    const discovered = keepKnown(saved.discovered, plantById);
+    const exploredPlaces = keepKnown(saved.exploredPlaces, expeditionById);
+    const plantedSeedId = saved.nursery?.seedId;
+    const isStillGrowing = foundSeeds.includes(plantedSeedId) && !discovered.includes(basePlantBySeed.get(plantedSeedId).id);
+    const waterings = Math.trunc(Number(saved.nursery?.waterings)) || 0;
+    return {
+      ...initialState,
+      place: SHOP_PLACES.includes(saved.place) ? saved.place : initialState.place,
+      foundSeeds,
+      searchedSpots: keepKnown(saved.searchedSpots, new Set(hidingSpots.map((spot) => spot.id))),
+      newGifts: keepKnown(saved.newGifts, new Set(foundSeeds)),
+      readLetters: keepKnown(saved.readLetters, letterById),
+      exploredPlaces,
+      nursery: isStillGrowing ? { seedId: plantedSeedId, waterings: Math.min(Math.max(waterings, 0), WATERINGS_NEEDED - 1) } : initialState.nursery,
+      garden: restorePots(saved.garden, discovered),
+      potStyles: restorePots(saved.potStyles, exploredPlaces),
+      gardenPot: Number.isInteger(saved.gardenPot) && saved.gardenPot in initialState.garden ? saved.gardenPot : initialState.gardenPot,
+      discovered,
+      soundOn: saved.soundOn !== false
+    };
+  }
+
+  /** Resumes the progress saved in this browser and keeps saving it. Call it before mount, only when no host game saves the state. */
+  function keepProgress() {
+    isProgressKept = true;
+    try {
+      storedState = restoreState(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+    } catch {}
   }
 
   /** Returns the plant born from two seeds, in any order. */
@@ -1609,14 +1655,17 @@ const FlowerShopGame = (() => {
       render();
     }).observe(root);
     refreshGame = () => updateState({});
-    refreshGame();
+    const resumedState = loadState();
+    const hasProgress = resumedState.discovered.length > 0 || resumedState.nursery.seedId;
+    updateState(hasProgress ? { message: messageFor(resumedState) } : {});
   }
 
-  return { mount, loadState, saveState, findPlant, giveSeed };
+  return { mount, loadState, saveState, restoreState, keepProgress, findPlant, giveSeed };
 })();
 </script>
 
 <script>
+FlowerShopGame.keepProgress();
 FlowerShopGame.mount(document.getElementById("game"));
 </script>
 </body>

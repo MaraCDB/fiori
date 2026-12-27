@@ -12,16 +12,23 @@ Indirizzo: https://lab.maramelchiori.it/fiori/
 | `site/font/` | Bagel Fat One e Lexend, licenza SIL Open Font License 1.1 |
 | `assets/` | immagine per lo scaffale del Lab |
 | `docs/proposta-collegamento-citta.md` | proposta di collegamento con Top Pop Ville, non ancora approvata |
+| `test/` | prove del salvataggio |
 | `publish.json` | scheda per lo scaffale del Lab |
 
 È un sito statico, senza build né dipendenze. Nessun account, nessuna pubblicità, nessun dato inviato.
 
-I progressi non si salvano ancora: ricaricando la pagina si ricomincia.
+I progressi si salvano da soli nel browser (`localStorage`, chiave `fiori.v1`) e restano su quel dispositivo. Un gioco che ospita questo non chiama `keepProgress()` e salva lui lo stato.
 
 ## Provarlo in locale
 
 ```
 npx serve site
+```
+
+## Prove automatiche
+
+```
+node --test
 ```
 
 ## Pubblicare
