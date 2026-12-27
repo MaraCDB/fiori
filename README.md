@@ -1,0 +1,29 @@
+# Il vaso di Vasco
+
+Pianta i semi, incrocia le piante e scopri fiori nuovi. Per bambini dai 7 anni che sanno leggere. Il nome è provvisorio.
+
+Indirizzo: https://lab.maramelchiori.it/fiori/
+
+## Struttura
+
+| Percorso | Contenuto |
+|---|---|
+| `site/index.html` | tutto il gioco: pagina, stili, disegni e codice |
+| `site/font/` | Bagel Fat One e Lexend, licenza SIL Open Font License 1.1 |
+| `assets/` | immagine per lo scaffale del Lab |
+| `docs/proposta-collegamento-citta.md` | proposta di collegamento con Top Pop Ville, non ancora approvata |
+| `publish.json` | scheda per lo scaffale del Lab |
+
+È un sito statico, senza build né dipendenze. Nessun account, nessuna pubblicità, nessun dato inviato.
+
+I progressi non si salvano ancora: ricaricando la pagina si ricomincia.
+
+## Provarlo in locale
+
+```
+npx serve site
+```
+
+## Pubblicare
+
+Ogni push su `main` va online da solo in circa 2 minuti. Per togliere l'etichetta "in sviluppo" dallo scaffale: `"inDevelopment": false` in `publish.json`.
