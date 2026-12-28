@@ -137,6 +137,7 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 .fs-header { position: relative; z-index: 2; background: var(--teal); }
 .fs-header-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px 6px; }
 .fs-title { flex: 1; min-width: 0; color: var(--white); font: 400 clamp(21px, 6cqw, 38px)/1.05 var(--title-font); }
+.flower-shop .fs-home { min-height: 44px; text-align: left; border-radius: 12px; }
 .fs-awning { width: 100%; height: 26px; }
 .flower-shop .fs-tool {
   min-width: 48px;
@@ -308,6 +309,19 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 .fs-parents { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 14px !important; font-weight: 600; font-size: 15px; }
 .fs-parents svg { width: 38px; height: 38px; }
 .fs-card-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.fs-start { position: absolute; inset: 0; z-index: 12; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #c4e8c0 var(--flower-pattern); }
+.fs-start-top { min-height: 12px; padding: 12px 12px 0; }
+.fs-start-body { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: clamp(10px, 3cqh, 26px); padding: 8px 16px max(16px, env(safe-area-inset-bottom)); overflow: auto; }
+.fs-start-logo { flex: none; width: min(84cqw, 46cqh, 460px); height: auto; aspect-ratio: 1; }
+.fs-start-panel { flex: none; width: min(100%, 340px); display: grid; gap: 14px; text-align: center; }
+.fs-start-panel h2 { font: 400 30px/1.05 var(--title-font); }
+.fs-start-panel p { font-size: 18px; font-weight: 600; }
+.flower-shop .fs-start-panel .fs-primary { min-height: 64px; font-size: 28px; }
+@container flower-shop (orientation: landscape) and (max-height: 520px) {
+  .fs-start-body { flex-direction: row; justify-content: center; gap: 4cqw; }
+  .fs-start-logo { width: min(44cqw, 74cqh); }
+  .fs-start-panel { width: min(46%, 340px); }
+}
 .fs-confetti { position: absolute; inset: 0; z-index: 11; overflow: hidden; pointer-events: none; }
 .fs-confetti i { position: absolute; left: 50%; top: 40%; width: 20px; height: 20px; border: 3px solid var(--ink); animation: fs-burst 1.7s cubic-bezier(.15, .7, .4, 1) both; }
 
@@ -859,6 +873,18 @@ const FlowerShopGame = (() => {
     } catch {}
   }
 
+  /** Tells whether the player has found or grown anything yet. */
+  function hasProgress() {
+    const { discovered, nursery, exploredPlaces, foundSeeds } = storedState;
+    return Boolean(discovered.length || nursery.seedId || exploredPlaces.length || foundSeeds.length > createInitialState().foundSeeds.length);
+  }
+
+  /** Deletes all the progress and goes back to a new game. The sound setting stays. */
+  function clearProgress() {
+    saveState({ ...createInitialState(), soundOn: storedState.soundOn });
+    refreshGame();
+  }
+
   /** Calls the listener after every state change. */
   function watchState(listener) {
     notifyStateChange = listener;
@@ -1202,12 +1228,12 @@ const FlowerShopGame = (() => {
     };
   };
 
-  const createLayout = () => `${drawPatternDefinitions()}
+  const createLayout = (hasStartScreen) => `${drawPatternDefinitions()}
     <div class="fs-layout">
       <main class="fs-shop">
         <header class="fs-header">
           <div class="fs-header-row">
-            <h1 class="fs-title">Il vaso di Vasco</h1>
+            <h1 class="fs-title">${hasStartScreen ? '<button type="button" class="fs-home" data-action="open-start" aria-label="Il vaso di Vasco, torna alla schermata iniziale">Il vaso di Vasco</button>' : "Il vaso di Vasco"}</h1>
             <button type="button" class="fs-tool fs-mailbox" data-action="open-mailbox">${drawMailbox()}</button>
             <button type="button" class="fs-tool" data-action="toggle-sound"></button>
           </div>
@@ -1242,12 +1268,16 @@ const FlowerShopGame = (() => {
       <div class="fs-expedition-foot"><div class="fs-guide">${drawFlorist()}</div><p class="fs-bubble" role="status" data-part="expedition-message"></p></div>
     </section>
     <div class="fs-card-layer" role="dialog" aria-modal="true" aria-labelledby="flower-shop-card-title" hidden></div>
-    <div class="fs-confetti" aria-hidden="true" hidden></div>`;
+    <div class="fs-confetti" aria-hidden="true" hidden></div>
+    ${hasStartScreen ? `<section class="fs-start" aria-label="Schermata iniziale" hidden>
+      <div class="fs-start-top"></div>
+      <div class="fs-start-body"><img class="fs-start-logo" src="logo.webp" width="640" height="640" alt="Il vaso di Vasco"><div class="fs-start-panel"></div></div>
+    </section>` : ""}`;
 
-  /** Starts the game inside the given element. */
-  function mount(root) {
+  /** Starts the game inside the given element. The start screen can delete the progress: leave it out when a host game owns the state. */
+  function mount(root, { hasStartScreen = false } = {}) {
     root.classList.add("flower-shop");
-    root.innerHTML = createLayout();
+    root.innerHTML = createLayout(hasStartScreen);
     const find = (selector) => root.querySelector(selector);
     const elements = {
       shop: find(".fs-shop"),
@@ -1272,7 +1302,10 @@ const FlowerShopGame = (() => {
       tabBar: find(".fs-tabs"),
       tabs: [...root.querySelectorAll(".fs-tab")],
       cardLayer: find(".fs-card-layer"),
-      confetti: find(".fs-confetti")
+      confetti: find(".fs-confetti"),
+      layout: find(".fs-layout"),
+      start: find(".fs-start"),
+      startPanel: find(".fs-start-panel")
     };
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const isMotionReduced = () => reducedMotion.matches || root.classList.contains("is-motion-reduced");
@@ -1507,6 +1540,18 @@ const FlowerShopGame = (() => {
       });
     }
 
+    const drawStartPanel = {
+      menu: () => hasProgress()
+        ? `<p>Piante scoperte: ${loadState().discovered.length}</p>${drawCardButton("Continua", "leave-start", true)}${drawCardButton("Cancella i progressi", "ask-clear")}`
+        : drawCardButton("Gioca", "leave-start", true),
+      confirm: () => `<h2>Cancelli tutto?</h2><p>Perdi piante, semi, vasi e giardino. Non si può tornare indietro!</p>${drawCardButton("No, li tengo", "open-start", true)}${drawCardButton("Sì, cancella", "clear-progress")}`
+    };
+    const showStart = (panel) => {
+      elements.start.hidden = !panel;
+      elements.layout.inert = Boolean(panel);
+      if (panel) elements.startPanel.innerHTML = drawStartPanel[panel]();
+    };
+
     const showConfetti = (pieceCount) => {
       if (isMotionReduced()) return;
       const colors = ["#ffc629", "#7ccf4f", "#e5342b", "#4fbfe6", "#ffffff"];
@@ -1687,7 +1732,27 @@ const FlowerShopGame = (() => {
       }
     };
 
+    const openStart = () => {
+      showStart("menu");
+      focusElement(".fs-start .fs-primary");
+    };
+
     const actions = {
+      "open-start": openStart,
+      "leave-start": () => {
+        showStart(null);
+        playSound("pick");
+        focusElement(".fs-seed");
+      },
+      "ask-clear": () => {
+        showStart("confirm");
+        focusElement(".fs-start .fs-primary");
+      },
+      "clear-progress": () => {
+        clearProgress();
+        openStart();
+        playSound("drop");
+      },
       go: ({ place }) => {
         if (place === "herbarium") {
           updateState({ card: null, herbariumOpen: true });
@@ -1814,7 +1879,8 @@ const FlowerShopGame = (() => {
     };
 
     const moveFocus = (key) => {
-      const layer = loadState().card ? elements.cardLayer : root;
+      const isStartShown = elements.start?.hidden === false;
+      const layer = isStartShown ? elements.start : loadState().card ? elements.cardLayer : root;
       const buttons = [...layer.querySelectorAll("button")].filter((button) => button.offsetParent && !button.closest("[inert]"));
       const current = root.ownerDocument.activeElement;
       if (!buttons.includes(current)) {
@@ -1850,6 +1916,10 @@ const FlowerShopGame = (() => {
         return;
       }
       if (event.key !== "Escape") return;
+      if (elements.start?.hidden === false) {
+        openStart();
+        return;
+      }
       const state = loadState();
       if (state.phase === "searching") return;
       if (state.card) closeCard();
@@ -1870,12 +1940,12 @@ const FlowerShopGame = (() => {
       render();
     }).observe(root);
     refreshGame = () => updateState({});
+    if (hasStartScreen) showStart("menu");
     const resumedState = loadState();
-    const hasProgress = resumedState.discovered.length > 0 || resumedState.nursery.seedId;
-    updateState(hasProgress ? { message: messageFor(resumedState) } : {});
+    updateState(hasProgress() ? { message: messageFor(resumedState) } : {});
   }
 
-  return { mount, loadState, saveState, watchState, restoreState, keepProgress, findPlant, giveSeed, listCatalog, drawPlantImage };
+  return { mount, loadState, saveState, watchState, restoreState, keepProgress, findPlant, giveSeed, hasProgress, clearProgress, listCatalog, drawPlantImage };
 })();
 </script>
 
@@ -1886,7 +1956,7 @@ if (FlowerShopEmbed.isEmbedded()) {
   FlowerShopEmbed.start(document.getElementById("game"));
 } else {
   FlowerShopGame.keepProgress();
-  FlowerShopGame.mount(document.getElementById("game"));
+  FlowerShopGame.mount(document.getElementById("game"), { hasStartScreen: true });
   FlowerShopFrame.start(document.getElementById("game"));
 }
 </script>

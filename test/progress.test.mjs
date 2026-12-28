@@ -87,6 +87,33 @@ test("nothing is written when a host game keeps the state", () => {
   assert.equal(storage.getItem("fiori.v1"), null);
 });
 
+test("deleting the progress brings back a new game, also after a reload", () => {
+  const storage = createStorage();
+  const game = openGame(storage);
+  const initialState = plain(game.loadState());
+  game.keepProgress();
+  assert.equal(game.hasProgress(), false);
+  game.saveState({ ...game.loadState(), place: "garden", discovered: [findBasePlant("cactus")], exploredPlaces: ["forest"], soundOn: false });
+  assert.equal(game.hasProgress(), true);
+
+  game.clearProgress();
+  assert.equal(game.hasProgress(), false);
+  assert.deepEqual(plain(game.loadState()), { ...initialState, soundOn: false });
+
+  const nextVisit = openGame(storage);
+  nextVisit.keepProgress();
+  assert.deepEqual(plain(nextVisit.loadState()), { ...initialState, soundOn: false });
+});
+
+test("a found seed, a planted seed or a trip count as progress", () => {
+  const game = openGame();
+  const initialState = game.loadState();
+  [{ foundSeeds: [...initialState.foundSeeds, "tulip"] }, { nursery: { seedId: "cactus", waterings: 0 } }, { exploredPlaces: ["forest"] }].forEach((changes) => {
+    game.saveState({ ...initialState, ...changes });
+    assert.equal(game.hasProgress(), true, JSON.stringify(changes));
+  });
+});
+
 function findBasePlant(seedId) {
   const basePlants = vm.runInNewContext(`${dataScript}\nFLOWER_SHOP_DATA.basePlants`);
   return basePlants.find((plant) => plant.parents[0] === seedId).id;

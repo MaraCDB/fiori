@@ -55,7 +55,7 @@ const FlowerShopFrame = (() => {
     const update = () => {
       const view = { width: window.innerWidth, height: window.innerHeight, hasFinePointer: finePointer.matches, choice };
       const frame = chooseFrame(view);
-      const labParent = frame !== "none" && view.width >= 760 ? document.body : game.querySelector(".fs-header-row");
+      const labParent = frame !== "none" && view.width >= 760 ? document.body : game.querySelector(".fs-start:not([hidden]) .fs-start-top") ?? game.querySelector(".fs-header-row");
       document.body.dataset.frame = frame;
       document.getElementById("frame-switch").hidden = !canSwitch(view);
       switchButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.choice === frame)));
@@ -71,6 +71,7 @@ const FlowerShopFrame = (() => {
       button.addEventListener("mousedown", (event) => event.preventDefault());
       button.addEventListener("pointerdown", () => pressControl(button.dataset.control, game));
     });
+    game.addEventListener("click", update);
     game.addEventListener("pointerdown", () => game.classList.remove("is-using-controls"));
     window.addEventListener("resize", update);
     finePointer.addEventListener("change", update);
