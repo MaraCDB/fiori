@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<title>Logo di Il vaso di Vasco</title>
+<style>
+  @font-face { font-family: "Bagel Fat One"; src: url("../site/font/bagel-fat-one.woff2"); }
+  body { margin: 0; }
+  svg { display: block; }
+  text { font-family: "Bagel Fat One"; }
+</style>
+<svg id="logo" xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" stroke-linejoin="round" stroke-linecap="round"></svg>
+<script>
+  const INK = "#23264d";
+  const COLORS = {
+    red: ["#ef4e3b", "#c93426"],
+    yellow: ["#ffc629", "#e29c14"],
+    blue: ["#3f8ce8", "#2866bd"],
+    green: ["#39b04a", "#23823a"]
+  };
+  const LETTERS = [
+    { character: "I", x: 58, y: 425, size: 136, turn: -9, color: "red", gloss: [0.06, 0.6] },
+    { character: "l", x: 104, y: 416, size: 136, turn: -6, color: "yellow", gloss: [0.06, 0.6] },
+    { character: "v", x: 181, y: 407, size: 136, turn: -5, color: "blue", gloss: [0.2, 0.4] },
+    { character: "a", x: 255, y: 401, size: 136, turn: -2, color: "green", gloss: [0.17, 0.41] },
+    { character: "s", x: 329, y: 398, size: 136, turn: 2, color: "red", gloss: [0.17, 0.41] },
+    { character: "o", x: 402, y: 400, size: 136, turn: 4, color: "yellow", gloss: [0.17, 0.41] },
+    { character: "d", x: 517, y: 411, size: 136, turn: 6, color: "blue", gloss: [-0.1, 0.62] },
+    { character: "i", x: 579, y: 420, size: 136, turn: 9, color: "green", gloss: [0.06, 0.62] },
+    { character: "V", x: 112, y: 592, size: 200, turn: -7, color: "green", gloss: [0.27, 0.6] },
+    { character: "a", x: 222, y: 583, size: 200, turn: -3, color: "red", gloss: [0.17, 0.41] },
+    { character: "s", x: 330, y: 579, size: 200, turn: 1, color: "yellow", gloss: [0.17, 0.41] },
+    { character: "c", x: 433, y: 581, size: 200, turn: 3, color: "blue", gloss: [0.17, 0.41] },
+    { character: "o", x: 539, y: 588, size: 200, turn: 6, color: "red", gloss: [0.17, 0.41] }
+  ];
+  const SNAIL = `<g stroke="${INK}" stroke-width="6">
+    <g transform="rotate(-10 52 90)">
+      <path d="M46 52C44 36 34 28 20 30C22 44 32 52 46 52ZM48 52C48 32 58 20 74 20C74 38 64 50 48 52Z" fill="#7ccf4f"/>
+      <path d="M20 66H84L76 138H28Z" fill="#e5342b"/>
+      <rect x="12" y="50" width="80" height="22" rx="8" fill="#e5342b"/>
+      <path d="M52 104c0-8 13-7 13 2 0 13-25 12-25-3 0-9 5-15 13-16" fill="none"/>
+    </g>
+    <path d="M112 56L102 26M132 56L142 24" fill="none" stroke-width="13"/>
+    <path d="M112 56L102 26M132 56L142 24" fill="none" stroke="#ffe9c2" stroke-width="4"/>
+    <path d="M6 166C4 146 24 140 44 140H74C90 140 94 130 94 112V76C94 40 152 40 152 76V124C152 154 136 166 112 166Z" fill="#ffe9c2"/>
+    <circle cx="101" cy="20" r="14" fill="#ffffff"/><circle cx="143" cy="18" r="14" fill="#ffffff"/>
+    <path d="M124 128L104 116V142ZM124 128L144 116V142Z" fill="#16918d"/><circle cx="124" cy="129" r="6" fill="#ffc629"/>
+  </g>
+  <circle cx="105" cy="21" r="6" fill="${INK}"/><circle cx="146" cy="20" r="6" fill="${INK}"/>
+  <circle cx="103" cy="86" r="6" fill="#e5342b"/><circle cx="143" cy="86" r="6" fill="#e5342b"/>
+  <path d="M123 82C115 72 101 80 96 94C106 101 119 97 123 90C127 97 140 101 150 94C145 80 131 72 123 82Z" fill="${INK}"/>
+  <path d="M116 103Q123 109 130 103" fill="none" stroke="${INK}" stroke-width="5"/>`;
+  const snailShadow = SNAIL
+    .replace(/fill="#\w+"/g, `fill="${INK}"`)
+    .replace(/stroke="#\w+"/g, `stroke="${INK}"`)
+    .replace(/stroke-width="(\d+)"/g, (match, width) => `stroke-width="${Number(width) + 9}"`);
+
+  const drawLetter = ({ character, x, y, size, turn }, attributes, drop = 0) =>
+    `<text x="${x}" y="${y + drop}" font-size="${size}" text-anchor="middle" transform="rotate(${turn} ${x} ${y})" ${attributes}>${character}</text>`;
+  const drawGloss = ({ x, y, size, turn, gloss }) => {
+    const left = x - size * gloss[0];
+    const top = y - size * gloss[1];
+    return `<path d="M${left} ${top + size * .035}Q${left + size * .035} ${top - size * .01} ${left + size * .09} ${top - size * .015}" transform="rotate(${turn} ${x} ${y})" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="${size * .05}"/>`;
+  };
+  const outline = LETTERS.flatMap((letter) => [letter.size * .06 + 32, 16].map((width) => drawLetter(letter, `fill="${INK}" stroke="${INK}" stroke-width="${width}"`, 4))).join("");
+  const faces = LETTERS.map((letter) => drawLetter(letter, `fill="${COLORS[letter.color][1]}"`, letter.size * .03) + drawLetter(letter, `fill="${COLORS[letter.color][0]}"`) + drawGloss(letter)).join("");
+  const placeSnail = (drawing) => `<g transform="translate(152 22) scale(2)">${drawing}</g>`;
+
+  document.getElementById("logo").innerHTML = placeSnail(snailShadow) + placeSnail(SNAIL) + outline + faces;
+</script>
+</html>
