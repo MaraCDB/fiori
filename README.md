@@ -9,15 +9,18 @@ Indirizzo: https://lab.maramelchiori.it/fiori/
 | Percorso | Contenuto |
 |---|---|
 | `site/index.html` | tutto il gioco: pagina, stili, disegni e codice |
+| `site/frame.js` | cornici Console e Telefono, comandi della console, posto del bottone "Torna al Lab" |
 | `site/font/` | Bagel Fat One e Lexend, licenza SIL Open Font License 1.1 |
 | `assets/` | immagine per lo scaffale del Lab |
 | `docs/proposta-collegamento-citta.md` | proposta di collegamento con Top Pop Ville, non ancora approvata |
-| `test/` | prove del salvataggio |
+| `test/` | prove del salvataggio e delle cornici |
 | `publish.json` | scheda per lo scaffale del Lab |
 
 È un sito statico, senza build né dipendenze. Nessun account, nessuna pubblicità, nessun dato inviato.
 
 I progressi si salvano da soli nel browser (`localStorage`, chiave `fiori.v1`) e restano su quel dispositivo. Un gioco che ospita questo non chiama `keepProgress()` e salva lui lo stato.
+
+Sul computer il gioco sta dentro una cornice, come Top-Pet e Top Pop Ville: Telefono o Console, a scelta (chiave `fiori.frame`). Con una finestra più bassa di 650 px o più stretta di 1120 px la cornice si sceglie da sola. Sui dispositivi a tocco non c'è cornice e "Torna al Lab" sta nella barra in alto. Dentro un altro sito, in un iframe, la cornice non compare.
 
 ## Provarlo in locale
 

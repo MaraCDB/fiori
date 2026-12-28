@@ -85,14 +85,14 @@ La velocità con i sei vasi va misurata sul telefono prima di decidere, come dic
 
 ### Le due versioni sul sito
 
-Sul sito il gioco si presenta come gli altri, con i pulsanti "Telefono" e "Console". Le cornici sono quelle già usate da Top-Pet e Top Pop Ville: il gioco non ne contiene una sua e si adatta allo schermo che riceve.
+Sul sito il gioco si presenta come gli altri, con i pulsanti "Telefono" e "Console". Le cornici riprendono quelle di Top-Pet e Top Pop Ville e stanno nella pagina del sito, in `site/frame.js`. Il gioco in sé non ne contiene e si adatta allo schermo che riceve, quindi in città arriva senza cornice.
 
 | Versione | Schermo del gioco | Disposizione |
 |---|---|---|
 | Console | Orizzontale 16:10, da 598x374 a 1430x894 e oltre | Scena a sinistra e semi a destra. Sopra i 700 px di altezza, con almeno 1000 px di larghezza, l'erbario resta aperto di lato. |
 | Telefono | Verticale, da 281x574 a 421x860 | Scena sopra, semi sotto, schede in basso. |
 
-Un limite: con una finestra del computer alta solo 560 px la cornice del telefono è larga 237 px, troppo poco per cinque semi per riga facili da toccare. Proposta: offrire "Telefono" solo da 650 px di altezza in su e mostrare la console sotto quella misura.
+Un limite: con una finestra del computer alta solo 560 px la cornice del telefono è larga 237 px, troppo poco per cinque semi per riga facili da toccare. Per questo "Telefono" c'è solo da 650 px di altezza in su; sotto quella misura compare la console.
 
 ## Il lavoro
 
