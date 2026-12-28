@@ -9,7 +9,7 @@ class KeyboardEvent {
     Object.assign(this, { type }, options);
   }
 }
-const { chooseFrame, canSwitch, pressControl } = vm.runInNewContext(`${frameScript}\nFlowerShopFrame`, { KeyboardEvent });
+const { chooseFrame, canSwitch, canGoFullscreen, pressControl } = vm.runInNewContext(`${frameScript}\nFlowerShopFrame`, { KeyboardEvent });
 
 const desktop = { width: 1440, height: 900, hasFinePointer: true, choice: "phone" };
 
@@ -37,6 +37,14 @@ test("touch devices play without a frame", () => {
   const tablet = { ...desktop, hasFinePointer: false };
   assert.equal(chooseFrame(tablet), "none");
   assert.equal(canSwitch(tablet), false);
+});
+
+test("the full screen button shows only when full screen is possible and not already on", () => {
+  const browserTab = { isSupported: true, isFullscreen: false, hasBrowserBars: true };
+  assert.equal(canGoFullscreen(browserTab), true);
+  assert.equal(canGoFullscreen({ ...browserTab, isSupported: false }), false);
+  assert.equal(canGoFullscreen({ ...browserTab, isFullscreen: true }), false);
+  assert.equal(canGoFullscreen({ ...browserTab, hasBrowserBars: false }), false);
 });
 
 const createGame = (isFocusInGame) => {

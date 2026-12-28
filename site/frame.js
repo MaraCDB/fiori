@@ -1,6 +1,7 @@
 const FlowerShopFrame = (() => {
   const STORAGE_KEY = "fiori.frame";
   const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+  const WITHOUT_BROWSER_BARS = "(display-mode: fullscreen), (display-mode: standalone)";
   const KEYS = { up: "ArrowUp", left: "ArrowLeft", right: "ArrowRight", down: "ArrowDown", b: "Escape" };
 
   /** Picks the frame for a window: "phone", "console" or "none" when the game fills the page. */
@@ -14,6 +15,11 @@ const FlowerShopFrame = (() => {
   /** Tells whether both frames fit, so that the player can switch between them. */
   function canSwitch({ width, height, hasFinePointer }) {
     return hasFinePointer && width >= 1120 && height >= 650;
+  }
+
+  /** Tells whether the full screen button is useful: supported, and the browser bars are still visible. */
+  function canGoFullscreen({ isSupported, isFullscreen, hasBrowserBars }) {
+    return isSupported && !isFullscreen && hasBrowserBars;
   }
 
   const readChoice = () => {
@@ -42,6 +48,24 @@ const FlowerShopFrame = (() => {
     }
     const key = KEYS[control] ?? KEYS.right;
     (isInGame ? activeElement : body).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  }
+
+  function startFullscreenButton() {
+    const button = document.getElementById("fullscreen");
+    const withoutBars = window.matchMedia(WITHOUT_BROWSER_BARS);
+    const update = () => {
+      const isVisible = canGoFullscreen({
+        isSupported: document.fullscreenEnabled === true,
+        isFullscreen: Boolean(document.fullscreenElement),
+        hasBrowserBars: !withoutBars.matches
+      });
+      button.hidden = !isVisible;
+      document.body.classList.toggle("can-go-fullscreen", isVisible);
+    };
+    button.addEventListener("click", () => document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {}));
+    document.addEventListener("fullscreenchange", update);
+    withoutBars.addEventListener("change", update);
+    update();
   }
 
   /** Puts the mounted game in its frame and shows the way back to the Lab. Does nothing inside another page. */
@@ -77,7 +101,8 @@ const FlowerShopFrame = (() => {
     finePointer.addEventListener("change", update);
     update();
     labLink.hidden = false;
+    startFullscreenButton();
   }
 
-  return { chooseFrame, canSwitch, pressControl, start };
+  return { chooseFrame, canSwitch, canGoFullscreen, pressControl, start };
 })();

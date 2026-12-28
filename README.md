@@ -29,6 +29,8 @@ Un gioco che ospita questo non chiama `keepProgress()` e salva lui lo stato.
 
 Sul computer il gioco sta dentro una cornice, come Top-Pet e Top Pop Ville: Telefono o Console, a scelta (chiave `fiori.frame`). Con una finestra più bassa di 650 px o più stretta di 1120 px la cornice si sceglie da sola. Sui dispositivi a tocco non c'è cornice e "Torna al Lab" sta nella barra in alto. Dentro un altro sito, in un iframe, la cornice non compare.
 
+Il pulsante "Schermo intero" sta in alto a destra in ogni schermata e sparisce quando il gioco è a schermo intero. Non compare se il browser non lo permette (di solito iPhone), nel gioco installato e dentro un altro sito.
+
 ## Provarlo in locale
 
 ```

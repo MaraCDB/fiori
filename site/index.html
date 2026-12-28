@@ -31,8 +31,32 @@ html, body { margin: 0; height: 100%; background: #16918d; }
 }
 body > #lab { position: fixed; top: 12px; left: 16px; z-index: 5; padding: 12px 24px; box-shadow: 0 4px 0 #23264d40; }
 #lab:active, #city:active { transform: translateY(3px); box-shadow: none; }
-#lab:focus-visible, #city:focus-visible, .is-using-controls #city:focus, #frame-switch button:focus-visible { outline: 4px solid #fff; box-shadow: 0 0 0 8px #23264d; }
+#lab:focus-visible, #city:focus-visible, .is-using-controls #city:focus, #frame-switch button:focus-visible, #fullscreen:focus-visible { outline: 4px solid #fff; box-shadow: 0 0 0 8px #23264d; }
 @container flower-shop (max-width: 359px) { #lab, #city { width: 78px; padding: 6px 4px; } }
+@container flower-shop (max-width: 430px) { .can-go-fullscreen #lab { width: 78px; padding: 6px 4px; } }
+
+#fullscreen {
+  position: fixed;
+  top: 8px;
+  right: 12px;
+  z-index: 20;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #23264d;
+  background: #ffc629;
+  border: 4px solid #23264d;
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#fullscreen:active { transform: translateY(2px); }
+#fullscreen svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.can-go-fullscreen[data-frame="none"] .fs-header-row { padding-right: 68px; }
+.can-go-fullscreen #frame-switch { right: 76px; }
 
 #frame-switch { position: fixed; top: 12px; right: 16px; z-index: 5; display: flex; gap: 6px; }
 #frame-switch button {
@@ -486,6 +510,7 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
   <button type="button" data-choice="phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Telefono</button>
   <button type="button" data-choice="console"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6.5 10v4M4.5 12h4M17.5 11v.1M15.5 13.5v.1"/></svg>Console</button>
 </div>
+<button type="button" id="fullscreen" aria-label="Schermo intero" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <div class="frame">
   <div class="frame-side">
     <div class="frame-pad">
