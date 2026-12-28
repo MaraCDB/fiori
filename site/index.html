@@ -157,7 +157,7 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
   justify-self: center;
   width: 100%;
   max-width: 560px;
-  min-height: 62px;
+  min-height: calc(var(--bubble-lines, 2) * 1lh + 20px);
   display: flex;
   align-items: center;
   padding: 6px 16px;
@@ -235,6 +235,7 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 
 .fs-counter { position: relative; z-index: 1; padding: 12px 12px 14px; background: var(--grass); border-top: 14px solid #d9945c; box-shadow: 0 -4px 0 var(--ink), inset 0 4px 0 var(--ink); }
 .fs-seeds { display: grid; grid-template-columns: repeat(auto-fit, min(84px, 20% - 7px)); justify-content: center; align-content: start; gap: 8px; width: 100%; max-width: 780px; max-height: clamp(104px, 24cqh, 230px); margin: 0 auto 12px; padding: 4px 4px 8px; overflow-y: auto; scrollbar-width: thin; }
+.flower-shop:not(.is-garden) .fs-seeds { grid-template-columns: repeat(5, min(84px, 20% - 7px)); }
 .flower-shop .fs-seed {
   position: relative;
   aspect-ratio: 1;
@@ -271,7 +272,9 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 .fs-herbarium-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--yellow); border-bottom: 4px solid var(--ink); }
 .fs-herbarium-head h2 { flex: 1; font: 400 28px/1 var(--title-font); }
 .fs-count { font-weight: 700; }
-.fs-pages { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: max-content; gap: 14px 12px; padding: 16px 14px 28px; }
+.fs-pages { overflow-y: auto; padding: 16px 14px 28px; }
+.fs-pages section { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 12px; }
+.fs-pages section + section { margin-top: 14px; }
 .flower-shop .fs-entry {
   display: flex;
   flex-direction: column;
@@ -323,6 +326,7 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 .is-watering .fs-drops { animation: fs-drops .3s linear infinite; }
 
 .fs-guide { display: none; }
+.is-garden { --bubble-lines: 3; }
 .is-garden .fs-scene { grid-template-columns: 70px minmax(0, 1fr); column-gap: 16px; background: var(--sky); }
 .is-garden .fs-scene::before { content: ""; grid-area: 2 / 1 / 3 / -1; margin: -4px -12px 0; background: var(--green) url("garden.jpg") top / cover; border-top: 4px solid var(--ink); }
 .is-garden .fs-guide { display: block; align-self: end; }
@@ -391,6 +395,10 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 .flower-shop.is-wide .fs-herbarium { grid-area: 1 / 2 / 3 / 3; border-left: 5px solid var(--ink); }
 .flower-shop.is-wide .fs-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .flower-shop.is-wide .fs-tab[data-place="herbarium"] { display: none; }
+.is-wide .fs-entry:last-child:nth-child(even) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+@container flower-shop (max-width: 501px) {
+  .fs-entry:last-child:nth-child(even) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+}
 
 @container flower-shop (min-aspect-ratio: 1/1) {
   .fs-finds { grid-template: minmax(0, 1fr) / 1.1fr repeat(4, minmax(0, 1fr)); }
@@ -405,6 +413,7 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
   .fs-awning { height: 34px; }
   .fs-seeds { margin-bottom: 16px; }
   .fs-bubble { font-size: 20px; margin-top: 8px; }
+  .is-garden { --bubble-lines: 2; }
 
   .fs-counter { padding-top: 16px; padding-bottom: 20px; }
 }
@@ -417,7 +426,8 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
   .fs-header { grid-column: 1 / -1; }
   .fs-header-row { padding: 4px 12px; }
   .fs-awning { height: 14px; }
-  .fs-bubble { font-size: 16px; min-height: 52px; margin-top: 0; }
+  .fs-bubble { padding-inline: 10px; font-size: 15px; margin-top: 0; }
+  .is-garden { --bubble-lines: 3; }
   .fs-expedition-head { padding-top: 6px; }
   .fs-expedition-foot { grid-template-columns: 48px minmax(0, 1fr); padding-bottom: 8px; }
   .fs-finds { padding: 4px 12px; }
@@ -478,6 +488,10 @@ const FLOWER_SHOP_DATA = {
     { id: "tulip", name: "Tulipano", look: "A righe", color: "#16918d", markColor: "#ffe9c2", pattern: "stripes", head: "cup", leaves: "blade", comment: "Tulipano! Che bel pigiama a righe." },
     { id: "cotton", name: "Cotone", look: "A riccioli", color: "#ffffff", markColor: "#16918d", pattern: "curls", head: "cloud", leaves: "pompom", comment: "Cotone! Morbido come un cuscino." },
     { id: "bellflower", name: "Campanella", look: "A onde", color: "#4fbfe6", markColor: "#ffffff", pattern: "waves", head: "bell", leaves: "tendril", comment: "Campanella! Din don!" },
+    { id: "pumpkin", name: "Zucca", look: "A lune", color: "#d95c1a", markColor: "#ffd965", pattern: "moons", head: "pumpkin", leaves: "disc", comment: "Zucca! Pesa più della mia casa." },
+    { id: "pineapple", name: "Ananas", look: "A zigzag", color: "#dba53a", markColor: "#7a4a12", pattern: "zigzag", head: "crown", leaves: "arch", comment: "Ananas! Porta sempre la corona." },
+    { id: "lavender", name: "Lavanda", look: "A pallini", color: "#c3aef5", markColor: "#5b3aa8", pattern: "dots", head: "spike", leaves: "needles", comment: "Lavanda! Che profumo di pulito." },
+    { id: "clover", name: "Quadrifoglio", look: "A cuoricini", color: "#a6dc3a", markColor: "#1f7a3d", pattern: "hearts", head: "fourleaf", leaves: "fan", comment: "Quadrifoglio! Oggi si vince." },
     { id: "mushroom", place: "forest", name: "Fungo", look: "A cerchietti", color: "#b9713a", markColor: "#ffe9c2", pattern: "rings", head: "cap", leaves: "sprouts", comment: "Fungo! Ha sempre l'ombrello aperto." },
     { id: "dandelion", place: "park", name: "Soffione", look: "A stelline", color: "#c5cbd9", markColor: "#3a6fd9", pattern: "stars", head: "puff", leaves: "jagged", comment: "Soffione! Piano, non starnutire." },
     { id: "waterlily", place: "river", name: "Ninfea", look: "A squame", color: "#ff9ec4", markColor: "#c22f6e", pattern: "scales", head: "lily", leaves: "pad", comment: "Ninfea! Sa nuotare meglio di me." },
@@ -491,8 +505,8 @@ const FLOWER_SHOP_DATA = {
   ],
   window: { id: "window", label: "Guarda dalla finestra", phrase: "Una nuvola a forma di pesce! O di scarpa?" },
   props: [
-    { id: "radio", label: "Tocca la radio", phrase: "La radio suona la canzone delle api. Bzz bzz!" },
-    { id: "cat", label: "Tocca il gatto", phrase: "Shhh! Il gatto sogna un pesce gigante." },
+    { id: "radio", label: "Tocca la radio", phrase: "La radio suona la canzone delle api. Bzz bzz!", found: "Era dentro la radio! Ecco chi faceva cric crac." },
+    { id: "cat", label: "Tocca il gatto", phrase: "Shhh! Il gatto sogna un pesce gigante.", found: "Era sotto il gatto! Lui ci dormiva sopra." },
     { id: "photo", label: "Guarda la foto", phrase: "Sono io da piccolo. Andavo già piano!" }
   ],
   shelves: {
@@ -627,6 +641,10 @@ const FLOWER_SHOP_DATA = {
     { id: "tulip-plant", parents: ["tulip"], shapeFrom: "tulip", colorFrom: "tulip", name: "Tulipano", mood: "smirk", phrase: "Elegante? Certo. Anche in pigiama.", clue: "Dorme nel seme a righe." },
     { id: "cotton-plant", parents: ["cotton"], shapeFrom: "cotton", colorFrom: "cotton", name: "Cotone", mood: "smile", phrase: "Una nuvola è scesa a fare un pisolino.", clue: "Dorme nel seme a riccioli." },
     { id: "bellflower-plant", parents: ["bellflower"], shapeFrom: "bellflower", colorFrom: "bellflower", name: "Campanella", mood: "wow", phrase: "Fa din don anche quando sbadiglia.", clue: "Dorme nel seme a onde." },
+    { id: "pumpkin-plant", parents: ["pumpkin"], shapeFrom: "pumpkin", colorFrom: "pumpkin", name: "Zucca", mood: "grin", phrase: "Di notte fa la luna e di giorno la palla.", clue: "Dorme nel seme a lune." },
+    { id: "pineapple-plant", parents: ["pineapple"], shapeFrom: "pineapple", colorFrom: "pineapple", name: "Ananas", mood: "smirk", phrase: "È il re della frutta. L'ha deciso lui.", clue: "Dorme nel seme a zigzag." },
+    { id: "lavender-plant", parents: ["lavender"], shapeFrom: "lavender", colorFrom: "lavender", name: "Lavanda", mood: "smile", phrase: "Profuma anche i calzini di Fiorenza.", clue: "Dorme nel seme a pallini." },
+    { id: "clover-plant", parents: ["clover"], shapeFrom: "clover", colorFrom: "clover", name: "Quadrifoglio", mood: "wow", phrase: "Trova sempre l'ultimo biscotto.", clue: "Dorme nel seme a cuoricini." },
     { id: "mushroom-plant", parents: ["mushroom"], shapeFrom: "mushroom", colorFrom: "mushroom", name: "Fungo", mood: "smile", phrase: "Aspetta la pioggia per usare il cappello.", clue: "Dorme nel seme a cerchietti." },
     { id: "dandelion-plant", parents: ["dandelion"], shapeFrom: "dandelion", colorFrom: "dandelion", name: "Soffione", mood: "wow", phrase: "Ha paura di una cosa sola: gli starnuti.", clue: "Dorme nel seme a stelline." },
     { id: "waterlily-plant", parents: ["waterlily"], shapeFrom: "waterlily", colorFrom: "waterlily", name: "Ninfea", mood: "smile", phrase: "Fa il bagno tutto il giorno.", clue: "Dorme nel seme a squame." },
@@ -688,7 +706,57 @@ const FLOWER_SHOP_DATA = {
     { id: "dandelion-blueberry", parents: ["dandelion", "blueberry"], shapeFrom: "dandelion", colorFrom: "blueberry", name: "Soffiamirtillo", mood: "smile", phrase: "Lascia in giro una nuvoletta viola.", clue: "Soffia! Sa di mirtillo." },
     { id: "waterlily-carrot", parents: ["waterlily", "carrot"], shapeFrom: "waterlily", colorFrom: "carrot", name: "Ninfarota", mood: "grin", phrase: "Una tovaglia che galleggia: picnic sul fiume!", clue: "Galleggia, tutta a quadretti." },
     { id: "waterlily-blueberry", parents: ["waterlily", "blueberry"], shapeFrom: "blueberry", colorFrom: "waterlily", name: "Mirtinfea", mood: "wow", phrase: "Fa tre tuffi alla volta.", clue: "Tre palline con le squame." },
-    { id: "carrot-blueberry", parents: ["carrot", "blueberry"], shapeFrom: "carrot", colorFrom: "blueberry", name: "Carotillo", mood: "smirk", phrase: "Il coniglio adesso ha i baffi viola.", clue: "Croccante, tutta a triangoli." }
+    { id: "carrot-blueberry", parents: ["carrot", "blueberry"], shapeFrom: "carrot", colorFrom: "blueberry", name: "Carotillo", mood: "smirk", phrase: "Il coniglio adesso ha i baffi viola.", clue: "Croccante, tutta a triangoli." },
+    { id: "sunflower-pumpkin", parents: ["sunflower", "pumpkin"], shapeFrom: "pumpkin", colorFrom: "sunflower", name: "Zuccasole", mood: "grin", phrase: "È così gialla che la luna è gelosa.", clue: "Tonda e grossa, gialla come il sole." },
+    { id: "cactus-pumpkin", parents: ["cactus", "pumpkin"], shapeFrom: "cactus", colorFrom: "pumpkin", name: "Cactuzucca", mood: "smirk", phrase: "A Halloween non ha bisogno del costume.", clue: "Punge, e porta un pigiama a lune." },
+    { id: "strawberry-pumpkin", parents: ["strawberry", "pumpkin"], shapeFrom: "pumpkin", colorFrom: "strawberry", name: "Zuccafragola", mood: "smile", phrase: "Ci vogliono dieci bambini per una merenda.", clue: "Tonda e grossa, sa di marmellata." },
+    { id: "tulip-pumpkin", parents: ["tulip", "pumpkin"], shapeFrom: "tulip", colorFrom: "pumpkin", name: "Tulizucca", mood: "wow", phrase: "Si apre solo quando spunta la luna.", clue: "Un tulipano tutto a lune." },
+    { id: "cotton-pumpkin", parents: ["cotton", "pumpkin"], shapeFrom: "pumpkin", colorFrom: "cotton", name: "Zuccotone", mood: "smile", phrase: "Se rotola giù, rimbalza piano piano.", clue: "Tonda e grossa, ma morbida e bianca." },
+    { id: "bellflower-pumpkin", parents: ["bellflower", "pumpkin"], shapeFrom: "bellflower", colorFrom: "pumpkin", name: "Campazucca", mood: "grin", phrase: "Suona a mezzanotte e poi ride.", clue: "Fa din don al chiaro di luna." },
+    { id: "mushroom-pumpkin", parents: ["mushroom", "pumpkin"], shapeFrom: "mushroom", colorFrom: "pumpkin", name: "Fungozucca", mood: "smirk", phrase: "Porta il cappello anche a letto.", clue: "Un cappello tutto a lune." },
+    { id: "dandelion-pumpkin", parents: ["dandelion", "pumpkin"], shapeFrom: "pumpkin", colorFrom: "dandelion", name: "Zuccoffione", mood: "wow", phrase: "Ho soffiato tanto. Non è volata.", clue: "Tonda e grossa, piena di stelline." },
+    { id: "waterlily-pumpkin", parents: ["waterlily", "pumpkin"], shapeFrom: "pumpkin", colorFrom: "waterlily", name: "Zuccanfea", mood: "grin", phrase: "Ha fatto un tuffo e il fiume è uscito.", clue: "Tonda e grossa, con le squame." },
+    { id: "carrot-pumpkin", parents: ["carrot", "pumpkin"], shapeFrom: "carrot", colorFrom: "pumpkin", name: "Carozucca", mood: "smile", phrase: "Il coniglio la mangia a lume di luna.", clue: "Croccante, tutta a lune." },
+    { id: "blueberry-pumpkin", parents: ["blueberry", "pumpkin"], shapeFrom: "blueberry", colorFrom: "pumpkin", name: "Mirtizucca", mood: "wow", phrase: "Tre lune piene nella stessa notte!", clue: "Tre palline tutte a lune." },
+    { id: "sunflower-pineapple", parents: ["sunflower", "pineapple"], shapeFrom: "sunflower", colorFrom: "pineapple", name: "Girananas", mood: "grin", phrase: "Si abbronza e chiede una bibita fresca.", clue: "Guarda il sole, vestito a zigzag." },
+    { id: "cactus-pineapple", parents: ["cactus", "pineapple"], shapeFrom: "pineapple", colorFrom: "cactus", name: "Ananactus", mood: "smirk", phrase: "Un re che non vuole abbracci.", clue: "Porta la corona e le spine." },
+    { id: "strawberry-pineapple", parents: ["strawberry", "pineapple"], shapeFrom: "strawberry", colorFrom: "pineapple", name: "Fragonanas", mood: "smile", phrase: "Mezza merenda e mezza vacanza.", clue: "Un frutto dolce tutto a zigzag." },
+    { id: "tulip-pineapple", parents: ["tulip", "pineapple"], shapeFrom: "pineapple", colorFrom: "tulip", name: "Ananipano", mood: "smirk", phrase: "Un re che esce in pigiama.", clue: "Porta la corona e il pigiama a righe." },
+    { id: "cotton-pineapple", parents: ["cotton", "pineapple"], shapeFrom: "cotton", colorFrom: "pineapple", name: "Cotonanas", mood: "wow", phrase: "Una nuvola che piove succo.", clue: "Una nuvola tutta a zigzag." },
+    { id: "bellflower-pineapple", parents: ["bellflower", "pineapple"], shapeFrom: "pineapple", colorFrom: "bellflower", name: "Ananadon", mood: "wow", phrase: "Din don! Arriva il re!", clue: "Porta la corona e fa din don." },
+    { id: "mushroom-pineapple", parents: ["mushroom", "pineapple"], shapeFrom: "pineapple", colorFrom: "mushroom", name: "Ananafungo", mood: "grin", phrase: "È il re del bosco. Gli scoiattoli si inchinano.", clue: "Porta la corona e sa di bosco." },
+    { id: "dandelion-pineapple", parents: ["dandelion", "pineapple"], shapeFrom: "dandelion", colorFrom: "pineapple", name: "Soffiananas", mood: "wow", phrase: "Soffia e senti profumo di spiaggia.", clue: "Vola via a zigzag." },
+    { id: "waterlily-pineapple", parents: ["waterlily", "pineapple"], shapeFrom: "waterlily", colorFrom: "pineapple", name: "Ninfananas", mood: "smile", phrase: "Prende il sole sul suo materassino.", clue: "Galleggia, vestita a zigzag." },
+    { id: "carrot-pineapple", parents: ["carrot", "pineapple"], shapeFrom: "pineapple", colorFrom: "carrot", name: "Ananarota", mood: "grin", phrase: "Il coniglio lo chiama Maestà.", clue: "Porta la corona e la tovaglia a quadretti." },
+    { id: "blueberry-pineapple", parents: ["blueberry", "pineapple"], shapeFrom: "pineapple", colorFrom: "blueberry", name: "Ananillo", mood: "smirk", phrase: "Un re con la lingua viola.", clue: "Porta la corona e un vestito a triangoli." },
+    { id: "sunflower-lavender", parents: ["sunflower", "lavender"], shapeFrom: "lavender", colorFrom: "sunflower", name: "Lavandasole", mood: "smile", phrase: "Profuma come i panni stesi al sole.", clue: "Alta e profumata, gialla come il sole." },
+    { id: "cactus-lavender", parents: ["cactus", "lavender"], shapeFrom: "cactus", colorFrom: "lavender", name: "Cactanda", mood: "smirk", phrase: "Punge, ma con tanta gentilezza.", clue: "Punge, ma profuma di pulito." },
+    { id: "strawberry-lavender", parents: ["strawberry", "lavender"], shapeFrom: "strawberry", colorFrom: "lavender", name: "Fragolanda", mood: "smile", phrase: "È la fragola più pulita del mondo.", clue: "Un frutto dolce tutto a pallini." },
+    { id: "tulip-lavender", parents: ["tulip", "lavender"], shapeFrom: "lavender", colorFrom: "tulip", name: "Lavandipano", mood: "wow", phrase: "Lava il pigiama tutte le sere.", clue: "Alta e profumata, in pigiama a righe." },
+    { id: "cotton-lavender", parents: ["cotton", "lavender"], shapeFrom: "cotton", colorFrom: "lavender", name: "Cotonanda", mood: "smile", phrase: "Ci appoggi la testa e già dormi.", clue: "Una nuvola che profuma di pulito." },
+    { id: "bellflower-lavender", parents: ["bellflower", "lavender"], shapeFrom: "lavender", colorFrom: "bellflower", name: "Lavandon", mood: "grin", phrase: "Suona quando il bucato è pronto.", clue: "Alta e profumata, fa din don." },
+    { id: "mushroom-lavender", parents: ["mushroom", "lavender"], shapeFrom: "mushroom", colorFrom: "lavender", name: "Fungolanda", mood: "smile", phrase: "Le formiche ci fanno la doccia.", clue: "Un cappello a pallini, sa di sapone." },
+    { id: "dandelion-lavender", parents: ["dandelion", "lavender"], shapeFrom: "lavender", colorFrom: "dandelion", name: "Lavandoffione", mood: "wow", phrase: "Un soffio e tutta la stanza profuma.", clue: "Alta e profumata, piena di stelline." },
+    { id: "waterlily-lavender", parents: ["waterlily", "lavender"], shapeFrom: "lavender", colorFrom: "waterlily", name: "Lavandinfea", mood: "grin", phrase: "Fa il bagno con la schiuma.", clue: "Alta e profumata, con le squame." },
+    { id: "carrot-lavender", parents: ["carrot", "lavender"], shapeFrom: "lavender", colorFrom: "carrot", name: "Lavandarota", mood: "smirk", phrase: "Il coniglio la usa come deodorante.", clue: "Alta e profumata, tutta a quadretti." },
+    { id: "blueberry-lavender", parents: ["blueberry", "lavender"], shapeFrom: "blueberry", colorFrom: "lavender", name: "Mirtilanda", mood: "smile", phrase: "Tre bolle di sapone che non scoppiano.", clue: "Tre palline che profumano di pulito." },
+    { id: "sunflower-clover", parents: ["sunflower", "clover"], shapeFrom: "sunflower", colorFrom: "clover", name: "Girafoglio", mood: "grin", phrase: "Gira, gira e trova una moneta.", clue: "Guarda il sole e porta fortuna." },
+    { id: "cactus-clover", parents: ["cactus", "clover"], shapeFrom: "clover", colorFrom: "cactus", name: "Quadricactus", mood: "smirk", phrase: "Porta fortuna, ma guardalo e basta.", clue: "Quattro foglie con le spine." },
+    { id: "strawberry-clover", parents: ["strawberry", "clover"], shapeFrom: "clover", colorFrom: "strawberry", name: "Quadrifragola", mood: "smile", phrase: "Quattro cuori e una merenda.", clue: "Quattro foglie al gusto di marmellata." },
+    { id: "tulip-clover", parents: ["tulip", "clover"], shapeFrom: "tulip", colorFrom: "clover", name: "Tulifoglio", mood: "wow", phrase: "Chi lo annusa vince a nascondino.", clue: "Un tulipano che porta fortuna." },
+    { id: "cotton-clover", parents: ["cotton", "clover"], shapeFrom: "clover", colorFrom: "cotton", name: "Quadricotone", mood: "smile", phrase: "È la fortuna più morbida che c'è.", clue: "Quattro foglie morbide e bianche." },
+    { id: "bellflower-clover", parents: ["bellflower", "clover"], shapeFrom: "bellflower", colorFrom: "clover", name: "Campafoglio", mood: "grin", phrase: "Suona ogni volta che vinci.", clue: "Fa din don e porta fortuna." },
+    { id: "mushroom-clover", parents: ["mushroom", "clover"], shapeFrom: "clover", colorFrom: "mushroom", name: "Quadrifungo", mood: "smile", phrase: "Lo scoiattolo lo cercava da un anno.", clue: "Quattro foglie che sanno di bosco." },
+    { id: "dandelion-clover", parents: ["dandelion", "clover"], shapeFrom: "dandelion", colorFrom: "clover", name: "Soffioglio", mood: "wow", phrase: "Esprimi un desiderio e soffia!", clue: "Soffia: porta fortuna!" },
+    { id: "waterlily-clover", parents: ["waterlily", "clover"], shapeFrom: "waterlily", colorFrom: "clover", name: "Ninfoglio", mood: "grin", phrase: "La rana ci salta sopra e fa centro.", clue: "Galleggia e porta fortuna." },
+    { id: "carrot-clover", parents: ["carrot", "clover"], shapeFrom: "carrot", colorFrom: "clover", name: "Carofoglio", mood: "smirk", phrase: "Il coniglio l'ha trovata. Che fortuna!", clue: "Croccante, e porta fortuna." },
+    { id: "blueberry-clover", parents: ["blueberry", "clover"], shapeFrom: "clover", colorFrom: "blueberry", name: "Quadrimirtillo", mood: "wow", phrase: "Ha quattro foglie e la lingua viola.", clue: "Quattro foglie, tutte a triangoli." },
+    { id: "pumpkin-pineapple", parents: ["pumpkin", "pineapple"], shapeFrom: "pineapple", colorFrom: "pumpkin", name: "Ananazucca", mood: "grin", phrase: "È il re della notte. Dorme di giorno.", clue: "Porta la corona e il mantello a lune." },
+    { id: "pumpkin-lavender", parents: ["pumpkin", "lavender"], shapeFrom: "pumpkin", colorFrom: "lavender", name: "Zuccanda", mood: "smile", phrase: "Pulita fuori, pulita dentro.", clue: "Tonda e grossa, profuma di pulito." },
+    { id: "pumpkin-clover", parents: ["pumpkin", "clover"], shapeFrom: "clover", colorFrom: "pumpkin", name: "Quadrizucca", mood: "wow", phrase: "La cerchi di notte, con la torcia.", clue: "Quattro foglie al chiaro di luna." },
+    { id: "pineapple-lavender", parents: ["pineapple", "lavender"], shapeFrom: "pineapple", colorFrom: "lavender", name: "Ananalanda", mood: "smirk", phrase: "Un re che fa sempre il bagno.", clue: "Porta la corona e profuma di pulito." },
+    { id: "pineapple-clover", parents: ["pineapple", "clover"], shapeFrom: "pineapple", colorFrom: "clover", name: "Ananafoglio", mood: "grin", phrase: "Un re fortunato: vince sempre a carte.", clue: "Porta la corona e porta fortuna." },
+    { id: "lavender-clover", parents: ["lavender", "clover"], shapeFrom: "lavender", colorFrom: "clover", name: "Lavandoglio", mood: "smile", phrase: "La sua fortuna si sente dal profumo.", clue: "Alta e profumata, porta fortuna." }
   ],
   florist: {
     name: "Vasco",
@@ -737,6 +805,7 @@ const FlowerShopGame = (() => {
   const SEARCH_TIME = 1300;
   const SEARCHES_NEEDED = 3;
   const { startingSeedCount, hidingSpots, window: shopWindow, props, shelves, letters, expeditions, seeds, basePlants, plants, florist } = FLOWER_SHOP_DATA;
+  const seedHiders = [...hidingSpots, ...props.filter((prop) => prop.found)];
   const allPlants = [...basePlants, ...plants];
   const seedById = new Map(seeds.map((seed) => [seed.id, seed]));
   const plantById = new Map(allPlants.map((plant) => [plant.id, plant]));
@@ -818,7 +887,7 @@ const FlowerShopGame = (() => {
       ...initialState,
       place: SHOP_PLACES.includes(saved.place) ? saved.place : initialState.place,
       foundSeeds,
-      searchedSpots: keepKnown(saved.searchedSpots, new Set(hidingSpots.map((spot) => spot.id))),
+      searchedSpots: keepKnown(saved.searchedSpots, new Set(seedHiders.map((hider) => hider.id))),
       newGifts: keepKnown(saved.newGifts, new Set(foundSeeds)),
       readLetters: keepKnown(saved.readLetters, letterById),
       exploredPlaces,
@@ -855,10 +924,8 @@ const FlowerShopGame = (() => {
 
   const findMissingSeed = (state) => seeds.find((seed) => !seed.place && !state.foundSeeds.includes(seed.id)) ?? null;
   const isSeedKnown = (state, seedId) => !seedById.get(seedId).place || state.foundSeeds.includes(seedId);
-  const listKnownSeeds = (state) => [
-    ...state.foundSeeds.map((seedId) => seedById.get(seedId)).filter((seed) => seed.place).reverse(),
-    ...seeds.filter((seed) => !seed.place)
-  ];
+  const shopSeeds = seeds.filter((seed) => !seed.place);
+  const listTripSeeds = (state) => state.foundSeeds.map((seedId) => seedById.get(seedId)).filter((seed) => seed.place).reverse();
   const isPlantKnown = (state, plant) => plant.parents.every((seedId) => isSeedKnown(state, seedId));
   const isLetterDone = (state, { id, place }) => place ? state.exploredPlaces.includes(place) : state.readLetters.includes(id);
   const findLetter = (state) => letters.find((letter) => state.discovered.length >= letter.discoveries && !isLetterDone(state, letter)) ?? null;
@@ -875,7 +942,11 @@ const FlowerShopGame = (() => {
     stars: { size: 25, draw: (color) => `<path d="M12.500 2L15.500 9L23 9.500L17 14.500L19 22L12.500 18L6 22L8 14.500L2 9.500L9.500 9Z" fill="${color}"/>` },
     scales: { size: 24, draw: (color) => `<path d="M0 0A12 12 0 0 0 24 0M-12 12A12 12 0 0 0 12 12A12 12 0 0 0 36 12" fill="none" stroke="${color}" stroke-width="3"/>` },
     checks: { size: 24, draw: (color) => `<path d="M0 0H12V12H0ZM12 12H24V24H12Z" fill="${color}"/>` },
-    triangles: { size: 24, draw: (color) => `<path d="M6 1L12 11H0ZM18 13L24 23H12Z" fill="${color}"/>` }
+    triangles: { size: 24, draw: (color) => `<path d="M6 1L12 11H0ZM18 13L24 23H12Z" fill="${color}"/>` },
+    moons: { size: 28, draw: (color) => `<path d="M11 2A7 7 0 1 0 14 13A8 8 0 0 1 11 2ZM24 16A6 6 0 1 0 27 25A7 7 0 0 1 24 16Z" fill="${color}"/>` },
+    zigzag: { size: 20, draw: (color) => `<path d="M-5 10L0 5L5 15L10 5L15 15L20 5L25 15" fill="none" stroke="${color}" stroke-width="3.500"/>` },
+    dots: { size: 22, draw: (color) => `<circle cx="6" cy="6" r="3.500" fill="${color}"/><circle cx="17" cy="17" r="3.500" fill="${color}"/>` },
+    hearts: { size: 26, draw: (color) => `<path d="M7 13C1 8 2 2 7 5C12 2 13 8 7 13ZM20 25C14 20 15 14 20 17C25 14 26 20 20 25Z" fill="${color}"/>` }
   };
   const patternId = (seed) => `flower-shop-${seed.pattern}`;
   const drawPatterns = (patternSeeds) => `<defs>${patternSeeds.map((seed) => {
@@ -902,7 +973,11 @@ const FlowerShopGame = (() => {
     puff: (seed) => `${Array.from({ length: 12 }, (_, index) => `<g transform="rotate(${index * 30})">${drawLines([["M0 -36V-62", 6]], INK)}${paintCircles([[0, -66, 9]], seed)}</g>`).join("")}${paintCircles([[0, 0, 40]], seed)}`,
     lily: (seed) => `${[-74, 74, -38, 38].map((angle) => `<g transform="translate(0 50) rotate(${angle})">${paintPath("M0 0C-34 -26 -26 -62 0 -86C26 -62 34 -26 0 0Z", seed)}</g>`).join("")}${paintPath("M0 -74C52 -34 48 32 0 60C-48 32 -52 -34 0 -74Z", seed)}`,
     root: (seed) => `${drawLines([["M0 -40L-30 -78M0 -40V-82M0 -40L30 -78", 13]], INK, 11)}${drawLines([["M0 -40L-30 -78M0 -40V-82M0 -40L30 -78", 13]], "#7ccf4f")}${paintPath("M-42 -22C-42 -54 42 -54 42 -22C42 18 18 62 0 80C-18 62 -42 18 -42 -22Z", seed)}`,
-    berries: (seed) => `${paintCircles([[-46, 38, 25]], seed)}${paintCircles([[46, 38, 25]], seed)}${paintCircles([[0, 0, 46]], seed)}<path d="M-24 -40L-30 -68L-12 -56L0 -76L12 -56L30 -68L24 -40Q0 -30 -24 -40Z" fill="#7ccf4f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`
+    berries: (seed) => `${paintCircles([[-46, 38, 25]], seed)}${paintCircles([[46, 38, 25]], seed)}${paintCircles([[0, 0, 46]], seed)}<path d="M-24 -40L-30 -68L-12 -56L0 -76L12 -56L30 -68L24 -40Q0 -30 -24 -40Z" fill="#7ccf4f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`,
+    pumpkin: (seed) => `<path d="M-9 -34C-8 -56 -14 -66 -24 -74L-4 -84C6 -72 11 -58 11 -34Z" fill="#2f9e4f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${paintPath("M-24 -42C-104 -58 -104 72 -24 60Z", seed)}${paintPath("M24 -42C104 -58 104 72 24 60Z", seed)}${paintPath("M0 -48C-52 -48 -52 66 0 66C52 66 52 -48 0 -48Z", seed)}`,
+    crown: (seed) => `<path d="M-20 -26L-58 -52L-30 -54L-40 -86L-12 -66L0 -92L12 -66L40 -86L30 -54L58 -52L20 -26Z" fill="#7ccf4f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${paintPath("M0 -40C40 -40 48 -6 46 26C44 64 24 82 0 82C-24 82 -44 64 -46 26C-48 -6 -40 -40 0 -40Z", seed)}`,
+    spike: (seed) => paintCircles([[0, -80, 9], [-10, -62, 13], [10, -62, 13], [-18, -38, 16], [18, -38, 16], [-27, -10, 19], [27, -10, 19], [-34, 24, 22], [34, 24, 22], [-22, 56, 20], [22, 56, 20], [0, -30, 24], [0, 14, 34], [0, 56, 18]], seed),
+    fourleaf: (seed) => `${[45, 135, 225, 315].map((angle) => `<g transform="rotate(${angle})">${paintPath("M0 -8C-14 -26 -46 -36 -42 -62C-38 -84 -10 -88 0 -68C10 -88 38 -84 42 -62C46 -36 14 -26 0 -8Z", seed)}</g>`).join("")}${paintCircles([[0, 5, 33]], seed)}`
   };
 
   const leafShapes = {
@@ -916,7 +991,11 @@ const FlowerShopGame = (() => {
     jagged: `<path d="M0 0L14 -26L26 -16L38 -42L50 -28L68 -50L84 -40L70 -22L78 -10L56 -8L56 6L34 0L28 12Z" fill="#7ccf4f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`,
     pad: `<path d="M4 -4L40 -10L10 -20C24 -40 86 -36 86 -10C86 14 24 16 4 -4Z" fill="#7ccf4f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`,
     feather: `${drawLines([["M0 0C24 -8 50 -30 72 -58M24 -10V-36M24 -10L50 -4M46 -29V-54M46 -29L74 -24", 7]], INK, 10)}${drawLines([["M0 0C24 -8 50 -30 72 -58M24 -10V-36M24 -10L50 -4M46 -29V-54M46 -29L74 -24", 7]], "#7ccf4f")}`,
-    twig: `${drawLines([["M0 0L76 -24", 6]], INK)}${[[24, -22], [30, 8], [56, -34], [62, -2]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="14" fill="#7ccf4f" stroke="${INK}" stroke-width="5"/>`).join("")}`
+    twig: `${drawLines([["M0 0L76 -24", 6]], INK)}${[[24, -22], [30, 8], [56, -34], [62, -2]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="14" fill="#7ccf4f" stroke="${INK}" stroke-width="5"/>`).join("")}`,
+    disc: `${drawLines([["M0 0L30 -14", 6]], INK)}<circle cx="54" cy="-22" r="30" fill="#7ccf4f" stroke="${INK}" stroke-width="6"/>${drawLines([["M30 -14L54 -22L66 -40M54 -22L74 -16", 4]], INK)}`,
+    arch: `<path d="M0 0C14 -62 78 -62 90 8C70 -22 36 -26 0 0Z" fill="#7ccf4f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`,
+    needles: `${drawLines([["M0 0L82 -8M0 0L68 -44M0 0L34 -72", 8]], INK, 10)}${drawLines([["M0 0L82 -8M0 0L68 -44M0 0L34 -72", 8]], "#7ccf4f")}`,
+    fan: `${drawLines([["M0 0L28 -12", 6]], INK)}<path d="M26 -12C16 -44 34 -68 58 -70L56 -46L80 -58C96 -38 88 -10 64 2Q42 8 26 -12Z" fill="#7ccf4f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`
   };
 
   const mouths = {
@@ -1225,18 +1304,20 @@ const FlowerShopGame = (() => {
     const drawEntry = (plant, isDiscovered) => `<button type="button" class="fs-entry${isDiscovered ? "" : " is-missing"}" data-action="show-entry" data-plant="${plant.id}"${isDiscovered ? "" : ` aria-label="Pianta da scoprire. Indizio: ${plant.clue}"`}>${drawPlant(plant, !isDiscovered)}${isDiscovered ? `<strong>${plant.name}</strong>` : `<span>${plant.clue}</span>`}</button>`;
 
     const drawTile = (seed, picture, label, isLocked) => `<button type="button" class="fs-seed${isLocked ? " is-locked" : ""}" data-action="choose-seed" data-seed="${seed.id}" aria-label="${label}">${picture}${isLocked ? "" : drawTick()}</button>`;
+    const joinTrayGroups = (groups) => groups.filter(Boolean).join('<hr class="fs-tray-divider">');
+    const drawSeedTiles = (state, drawSeedTile) => joinTrayGroups([listTripSeeds(state), shopSeeds].map((group) => group.map(drawSeedTile).join("")));
     const drawTray = {
-      nursery: (state) => listKnownSeeds(state).map((seed) => {
+      nursery: (state) => drawSeedTiles(state, (seed) => {
         if (!state.foundSeeds.includes(seed.id)) return drawTile(seed, drawQuestion(), "Da trovare", true);
         return drawTile(seed, isGrown(state, seed.id) ? drawHead(basePlantBySeed.get(seed.id)) : drawSeed(seed), isGrown(state, seed.id) ? seed.name : seed.look, false);
-      }).join(""),
-      crossing: (state) => listKnownSeeds(state).map((seed) => isGrown(state, seed.id)
+      }),
+      crossing: (state) => drawSeedTiles(state, (seed) => isGrown(state, seed.id)
         ? drawTile(seed, drawHead(basePlantBySeed.get(seed.id)), seed.name, false)
-        : drawTile(seed, drawQuestion(), "Non ancora", true)).join(""),
-      garden: (state) => [
+        : drawTile(seed, drawQuestion(), "Non ancora", true)),
+      garden: (state) => joinTrayGroups([
         state.exploredPlaces.map((place) => `<button type="button" class="fs-seed" data-action="place-pot" data-pot="${place}" aria-label="${expeditionById.get(place).potName}">${drawEmptyPot(place)}${drawTick()}</button>`).join(""),
         allPlants.filter((plant) => state.discovered.includes(plant.id)).map((plant) => `<button type="button" class="fs-seed" data-action="place-plant" data-plant="${plant.id}" aria-label="${plant.name}">${drawPlant(plant)}</button>`).join("")
-      ].filter(Boolean).join('<hr class="fs-tray-divider">') || '<p class="fs-tray-empty">Qui arrivano le piante che scopri.</p>'
+      ]) || '<p class="fs-tray-empty">Qui arrivano le piante che scopri.</p>'
     };
 
     const describeMainButton = {
@@ -1260,7 +1341,7 @@ const FlowerShopGame = (() => {
       buttons: drawCardButton("Al vivaio", "go", true, "nursery") + drawCardButton("Chiudi", "close-card")
     });
     const drawCardWithoutPlant = {
-      seed: ({ foundSeedId, spotId }) => drawSeedCard("Seme trovato!", foundSeedId, hidingSpots.find((spot) => spot.id === spotId).found),
+      seed: ({ foundSeedId, spotId }) => drawSeedCard("Seme trovato!", foundSeedId, seedHiders.find((hider) => hider.id === spotId).found),
       gift: ({ foundSeedId }) => drawSeedCard("Un regalo!", foundSeedId, florist.gift),
       mail: ({ foundSeedId }) => drawSeedCard("C'è posta!", foundSeedId, florist.seedInEnvelope),
       letter: ({ letterId }) => {
@@ -1403,7 +1484,14 @@ const FlowerShopGame = (() => {
       elements.herbariumCount.textContent = `${state.discovered.length}/${allPlants.filter((plant) => isPlantKnown(state, plant)).length}`;
       renderOnce("entries", [state.discovered, state.exploredPlaces, state.foundSeeds].join("|"), () => {
         const drawEntries = (list) => list.filter((plant) => isPlantKnown(state, plant)).map((plant) => drawEntry(plant, state.discovered.includes(plant.id))).join("");
-        elements.pages.innerHTML = `<h3>Dal vivaio</h3>${drawEntries(basePlants)}<h3>Dagli incroci</h3>${drawEntries(plants)}${state.exploredPlaces.length ? `<h3>Cartoline</h3>${state.exploredPlaces.map((placeId) => `<button type="button" class="fs-entry" data-action="show-postcard" data-place="${placeId}">${drawPostcard(placeId)}<strong>${expeditionById.get(placeId).name}</strong></button>`).join("")}` : ""}`;
+        const isTripPlant = (plant) => Boolean(seedById.get(plant.parents[0]).place);
+        const drawSection = (title, entries) => entries && `<section><h3>${title}</h3>${entries}</section>`;
+        elements.pages.innerHTML = [
+          drawSection("Dal vivaio", drawEntries(basePlants.filter((plant) => !isTripPlant(plant)))),
+          drawSection("Dalle gite", drawEntries(basePlants.filter(isTripPlant))),
+          drawSection("Dagli incroci", drawEntries(plants)),
+          drawSection("Cartoline", state.exploredPlaces.map((placeId) => `<button type="button" class="fs-entry" data-action="show-postcard" data-place="${placeId}">${drawPostcard(placeId)}<strong>${expeditionById.get(placeId).name}</strong></button>`).join(""))
+        ].join("");
       });
       elements.herbarium.hidden = !isWide && !state.herbariumOpen;
       const isShopCovered = Boolean(state.card || expedition);
@@ -1486,6 +1574,19 @@ const FlowerShopGame = (() => {
       playSound("discover");
       showConfetti(28);
       focusElement(".fs-card .fs-primary");
+    };
+    const takeHiddenSeed = (spotId) => {
+      const state = loadState();
+      const foundSeedId = findMissingSeed(state)?.id;
+      if (!foundSeedId || state.searchedSpots.includes(spotId)) return false;
+      updateState({
+        foundSeeds: [...state.foundSeeds, foundSeedId],
+        searchedSpots: [...state.searchedSpots, spotId],
+        card: { kind: "seed", foundSeedId, spotId }
+      });
+      playSound("discover");
+      focusElement(".fs-card .fs-primary");
+      return true;
     };
     const leaveExpedition = () => {
       const state = { ...loadState(), expedition: null };
@@ -1633,24 +1734,14 @@ const FlowerShopGame = (() => {
         playSound("pick");
       },
       "search-spot": () => {
-        const state = loadState();
-        const { id: spotId } = spotByPlace.get(state.place);
-        const foundSeedId = findMissingSeed(state)?.id;
-        if (!foundSeedId || state.searchedSpots.includes(spotId)) {
-          updateState({ message: foundSeedId ? florist.spotEmpty : florist.allSeedsFound });
-          playSound("drop");
-          return;
-        }
-        updateState({
-          foundSeeds: [...state.foundSeeds, foundSeedId],
-          searchedSpots: [...state.searchedSpots, spotId],
-          card: { kind: "seed", foundSeedId, spotId }
-        });
-        playSound("discover");
-        focusElement(".fs-card .fs-primary");
+        if (takeHiddenSeed(spotByPlace.get(loadState().place).id)) return;
+        updateState({ message: findMissingSeed(loadState()) ? florist.spotEmpty : florist.allSeedsFound });
+        playSound("drop");
       },
-      "touch-prop": ({ prop }) => {
-        updateState({ message: propById.get(prop).phrase });
+      "touch-prop": ({ prop: propId }) => {
+        const prop = propById.get(propId);
+        if (prop.found && takeHiddenSeed(propId)) return;
+        updateState({ message: prop.phrase });
         playSound("pick");
       },
       "open-mailbox": () => {

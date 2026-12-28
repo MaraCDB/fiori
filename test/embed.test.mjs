@@ -88,7 +88,7 @@ test("ready repeats with the catalog until the city opens the game", () => {
   const { game, messages, receive, runTimers, timers } = startEmbedded(null);
   runTimers();
   assert.deepEqual(messages.map(({ type, version, targetOrigin }) => ({ type, version, targetOrigin })), Array(2).fill({ type: "flower-shop:ready", version: 1, targetOrigin: ORIGIN }));
-  assert.equal(messages[0].catalog.plants.length, 66);
+  assert.equal(messages[0].catalog.plants.length, 120);
   assert.ok(messages[0].catalog.seeds.includes("sunflower"));
   assert.equal(game.mounted, 0);
   receive("open", { state: null, seeds: [] });
@@ -192,7 +192,7 @@ test("console keys work on press only, never while paused", () => {
 
 test("every flower image stands alone", () => {
   const flowers = drawFlowers(page);
-  assert.equal(new Set(flowers.map(({ id }) => id)).size, 66);
+  assert.equal(new Set(flowers.map(({ id }) => id)).size, 120);
   flowers.forEach(({ id, image }) => {
     assert.match(id, /^[a-z-]+$/);
     assert.match(image, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="400" height="488"/);
@@ -218,7 +218,7 @@ test("the sync script copies the game, the flowers and the bridge", () => {
     sync();
     const copy = join(target, "public", "flower-shop");
     ["index.html", "frame.js", "embed.js", "garden.jpg", "font"].forEach((name) => assert.ok(existsSync(join(copy, name)), name));
-    assert.equal(readdirSync(join(copy, "flowers")).length, 66);
+    assert.equal(readdirSync(join(copy, "flowers")).length, 120);
     const { commit } = JSON.parse(readFileSync(join(copy, "VERSION.json"), "utf8"));
     assert.ok(readFileSync(join(target, "src", "flower-shop", "flower-shop-bridge.ts"), "utf8").startsWith(`// Copied from fiori ${commit.slice(0, 7)}`));
     sync();

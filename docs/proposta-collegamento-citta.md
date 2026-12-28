@@ -76,7 +76,7 @@ flowerShop: { state: FlowerShopState | null; seeds: string[] }
 
 ### I vasi in città
 
-`garden` è un elenco di sei posti, ognuno con l'id di una pianta o `null`. I fiori restano in 2D: ogni pianta è una figurina piatta con lo sfondo trasparente, infilata nel vaso e sempre girata verso chi guarda. Non serve modellare nessuna pianta in 3D. Lo script di copia esporta dal gioco un'immagine per ognuna delle 66 piante, `flowers/<id>.svg`, e la città carica solo quelle nei vasi. Un id sconosciuto, o un'immagine che manca, lascia il vaso vuoto.
+`garden` è un elenco di sei posti, ognuno con l'id di una pianta o `null`. I fiori restano in 2D: ogni pianta è una figurina piatta con lo sfondo trasparente, infilata nel vaso e sempre girata verso chi guarda. Non serve modellare nessuna pianta in 3D. Lo script di copia esporta dal gioco un'immagine per ognuna delle 120 piante, `flowers/<id>.svg`, e la città carica solo quelle nei vasi. Un id sconosciuto, o un'immagine che manca, lascia il vaso vuoto.
 
 `potStyles` ha gli stessi sei posti e dice che vaso c'è in ognuno: `null` è il vaso classico, gli altri si vincono nelle gite. Sono `forest` (tronco), `park` (palla), `river` (barchetta), `countryside` (secchio) e `mountain` (scarpone). In 3D si fanno solo questi sei vasi. Uno stile sconosciuto diventa il vaso classico.
 
@@ -102,7 +102,7 @@ Un limite: con una finestra del computer alta solo 560 px la cornice del telefon
 3. Controllo dello stato ricevuto: i pezzi rovinati si correggono, e un gioco chiuso a metà crescita riparte da fermo.
 4. Tasti della console: arrivano con i messaggi `key`. A preme il pulsante scelto, B torna indietro.
 5. Caratteri dentro il gioco, senza Google Fonts.
-6. Ponte `flower-shop-bridge.ts` e script di copia, sul modello di quelli di Top-Pet. Lo script esporta anche le 66 immagini dei fiori.
+6. Ponte `flower-shop-bridge.ts` e script di copia, sul modello di quelli di Top-Pet. Lo script esporta anche le 120 immagini dei fiori.
 
 **In città, dopo il sì**
 

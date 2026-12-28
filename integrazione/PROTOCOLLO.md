@@ -32,9 +32,9 @@ Il gioco si apre in un `iframe` dello stesso sito, con `index.html#incorporato`.
 
 Identificativi attuali:
 
-- **semi del negozio:** `sunflower`, `cactus` (il gioco comincia con questi due), `strawberry`, `tulip`, `cotton`, `bellflower`
+- **semi del negozio:** `sunflower`, `cactus` (il gioco comincia con questi due), `strawberry`, `tulip`, `cotton`, `bellflower`, `pumpkin`, `pineapple`, `lavender`, `clover`
 - **vasi (`potStyles`):** `null` (classico), `forest`, `park`, `river`, `countryside`, `mountain`
-- **piante:** elenco `catalog.plants`, 66
+- **piante:** elenco `catalog.plants`, 120
 
 ## Copiarlo in Top Pop Ville
 
@@ -47,7 +47,7 @@ node ../fiori/integrazione/sync-flower-shop.mjs
 | Percorso creato | Contenuto |
 |---|---|
 | `public/flower-shop/` | il gioco, con `VERSION.json` |
-| `public/flower-shop/flowers/<id>.svg` | le 66 piante, 400x488, sfondo trasparente, gambo che arriva al bordo in basso |
+| `public/flower-shop/flowers/<id>.svg` | le 120 piante, 400x488, sfondo trasparente, gambo che arriva al bordo in basso |
 | `src/flower-shop/flower-shop-bridge.ts` | il ponte con i tipi: `openFlowerShop`, `isFlowerShopState`, `flowerImageUrl` |
 
 Lo script si ferma se in `fiori` ci sono modifiche non salvate in git.
