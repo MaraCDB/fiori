@@ -470,6 +470,9 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
   .fs-tabs { gap: 2px; padding-inline: 2px; }
   .flower-shop .fs-tab { font-size: clamp(11px, 4.4cqw, 13px); }
 }
+@container flower-shop (max-width: 679px) and (orientation: portrait) {
+  .is-garden .fs-seeds { max-height: 104px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .flower-shop *, .flower-shop *::before { animation: none !important; transition: none !important; }
 }
