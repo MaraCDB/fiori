@@ -10,12 +10,14 @@ Indirizzo: https://lab.maramelchiori.it/fiori/
 |---|---|
 | `site/index.html` | tutto il gioco: pagina, stili, disegni e codice |
 | `site/frame.js` | cornici Console e Telefono, comandi della console, posto del bottone "Torna al Lab" |
+| `site/embed.js` | modalità incorporata: il gioco aperto dentro Top Pop Ville |
 | `site/garden.jpg` | prato dietro ai vasi del giardino, immagine fornita da chi cura il progetto |
 | `site/font/` | Bagel Fat One e Lexend, licenza SIL Open Font License 1.1 |
 | `assets/logo-card.webp` | logo con la scritta per lo scaffale del Lab |
 | `assets/logo-card.html` | disegno del logo: si modifica qui, poi si fotografa a 640x640 con sfondo trasparente |
-| `docs/proposta-collegamento-citta.md` | proposta di collegamento con Top Pop Ville, non ancora approvata |
-| `test/` | prove del salvataggio e delle cornici |
+| `docs/proposta-collegamento-citta.md` | progetto del collegamento con Top Pop Ville: la parte del gioco è fatta, quella della città no |
+| `integrazione/` | protocollo, ponte, script di copia e pagina di prova per Top Pop Ville |
+| `test/` | prove del salvataggio, delle cornici e della modalità incorporata |
 | `publish.json` | scheda per lo scaffale del Lab |
 
 È un sito statico, senza build né dipendenze. Nessun account, nessuna pubblicità, nessun dato inviato.
@@ -29,6 +31,8 @@ Sul computer il gioco sta dentro una cornice, come Top-Pet e Top Pop Ville: Tele
 ```
 npx serve site
 ```
+
+Per provarlo dentro una città finta: `npx serve .`, poi aprire `/integrazione/prova`.
 
 ## Prove automatiche
 

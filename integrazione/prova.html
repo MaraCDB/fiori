@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova: Il vaso di Vasco dentro Top Pop Ville</title>
+<style>
+body { margin: 0; min-height: 100vh; box-sizing: border-box; padding: 16px; display: grid; justify-items: center; align-content: start; gap: 16px; background: #ffc629; color: #23264d; font: 16px/1.45 system-ui, sans-serif; }
+h1 { margin: 0; font-size: 22px; }
+button, label { font: inherit; }
+button { border: 0; border-radius: 12px; padding: 10px 16px; background: #23264d; color: #fff; cursor: pointer; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
+#device { display: grid; grid-template-columns: 150px auto 150px; align-items: center; justify-items: center; padding: 30px 8px 38px; border-radius: 50px 50px 86px 86px; background: #6a48b8; }
+#screen { position: relative; width: 800px; height: 500px; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: #d9f0f6; box-shadow: 0 0 0 14px #2c2350; text-align: center; }
+#screen.is-phone { width: 380px; height: 760px; }
+#screen.is-small { width: 281px; height: 574px; }
+#pots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px; }
+#pots figure { margin: 0; width: 76px; font-size: 12px; }
+#pots img { display: block; width: 76px; height: 93px; }
+.pad { display: grid; grid-template-columns: repeat(3, 38px); }
+.pad button { height: 38px; padding: 0; border-radius: 6px; background: #2c2350; }
+.actions { display: flex; gap: 10px; }
+.actions button { width: 52px; height: 52px; padding: 0; border-radius: 50%; background: #c9321f; font-weight: 700; }
+pre { box-sizing: border-box; width: 100%; max-width: 900px; max-height: 240px; margin: 0; overflow: auto; padding: 12px; border-radius: 12px; background: #fff; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Prova: Il vaso di Vasco dentro Top Pop Ville</h1>
+<fieldset id="seeds" aria-label="Semi regalati dalla città"></fieldset>
+<fieldset>
+  <label>Schermo <select id="size"><option value="">console</option><option value="is-phone">telefono</option><option value="is-small">telefono piccolo</option></select></label>
+  <label><input type="checkbox" id="sound" checked> suoni</label>
+  <label><input type="checkbox" id="motion"> riduci movimento</label>
+  <label><input type="checkbox" id="pause"> pausa</label>
+  <button id="close">La città chiude il gioco</button>
+  <button id="reset">Cancella i progressi di prova</button>
+</fieldset>
+<div id="device">
+  <div class="pad"><i></i><button data-key="ArrowUp">↑</button><i></i><button data-key="ArrowLeft">←</button><i></i><button data-key="ArrowRight">→</button><i></i><button data-key="ArrowDown">↓</button><i></i></div>
+  <div id="screen"><div><strong>Davanti alla casetta di Fiorenza</strong><div id="pots"></div><button id="open">Tocca Vasco</button></div></div>
+  <div class="actions"><button data-key="b">B</button><button data-key="a">A</button></div>
+</div>
+<pre id="log"></pre>
+<script type="module">
+const STORAGE_KEY = "prova-flower-shop";
+const CITY_SEEDS = ["sunflower", "cactus", "strawberry", "tulip", "cotton", "bellflower"];
+const find = (id) => document.getElementById(id);
+let state = null;
+let frame = null;
+const messageCounts = {};
+try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch {}
+
+const pictures = new Map();
+const pageText = await fetch("../site/").then((response) => response.text());
+const [dataScript, gameScript] = [...pageText.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+const game = new Function(`${dataScript}\n${gameScript}\nreturn FlowerShopGame;`)();
+const catalog = game.listCatalog();
+catalog.plants.forEach((id) => pictures.set(id, `data:image/svg+xml,${encodeURIComponent(game.drawPlantImage(id))}`));
+
+find("seeds").innerHTML = CITY_SEEDS.map((id) => `<label><input type="checkbox" value="${id}"> ${id}</label>`).join("");
+const send = (type, content = {}) => frame?.contentWindow.postMessage({ type: `flower-shop:${type}`, version: 1, ...content }, location.origin);
+
+function showCity() {
+  find("pots").replaceChildren(...Array.from({ length: 6 }, (_, index) => {
+    const place = document.createElement("figure");
+    const plantId = state?.garden?.[index];
+    if (pictures.has(plantId)) place.append(Object.assign(new Image(), { src: pictures.get(plantId), alt: plantId }));
+    place.append(`vaso ${state?.potStyles?.[index] ?? "classico"}`);
+    return place;
+  }));
+  find("log").textContent = `messaggi: ${JSON.stringify(messageCounts)}\n${state ? JSON.stringify(state, null, 1) : "Nessuno stato salvato"}`;
+}
+
+function closeFrame() {
+  frame?.remove();
+  frame = null;
+  find("pause").checked = false;
+}
+
+function receive({ origin, source, data }) {
+  if (!frame || origin !== location.origin || source !== frame.contentWindow) return;
+  messageCounts[data.type] = (messageCounts[data.type] ?? 0) + 1;
+  if (data.type === "flower-shop:ready") {
+    const seeds = [...find("seeds").querySelectorAll(":checked")].map((input) => input.value);
+    send("open", { state, seeds, sound: find("sound").checked, reducedMotion: find("motion").checked });
+    frame.focus();
+  }
+  if (data.state) {
+    state = data.state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  if (data.type === "flower-shop:error") console.error(data.code);
+  if (["flower-shop:close", "flower-shop:error"].includes(data.type)) closeFrame();
+  showCity();
+}
+
+window.addEventListener("message", receive);
+find("open").addEventListener("click", () => {
+  frame = document.createElement("iframe");
+  frame.title = "Il vaso di Vasco";
+  frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0";
+  frame.src = "../site/#incorporato";
+  find("screen").append(frame);
+});
+find("size").addEventListener("change", ({ target }) => { find("screen").className = target.value; });
+find("pause").addEventListener("change", ({ target }) => send("pause", { on: target.checked }));
+find("close").addEventListener("click", () => send("close"));
+find("reset").addEventListener("click", () => {
+  closeFrame();
+  state = null;
+  localStorage.removeItem(STORAGE_KEY);
+  showCity();
+});
+document.querySelectorAll("[data-key]").forEach((button) => {
+  button.addEventListener("mousedown", (event) => event.preventDefault());
+  button.addEventListener("pointerdown", () => send("key", { key: button.dataset.key, down: true }));
+  button.addEventListener("pointerup", () => send("key", { key: button.dataset.key, down: false }));
+});
+showCity();
+</script>
+</body>
+</html>

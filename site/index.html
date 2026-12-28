@@ -14,7 +14,7 @@ html, body { margin: 0; height: 100%; background: #16918d; }
 #game { height: 100vh; height: 100dvh; }
 [hidden] { display: none !important; }
 
-#lab {
+#lab, #city {
   flex: none;
   box-sizing: border-box;
   min-height: 48px;
@@ -30,9 +30,9 @@ html, body { margin: 0; height: 100%; background: #16918d; }
   touch-action: manipulation;
 }
 body > #lab { position: fixed; top: 12px; left: 16px; z-index: 5; padding: 12px 24px; box-shadow: 0 4px 0 #23264d40; }
-#lab:active { transform: translateY(3px); box-shadow: none; }
-#lab:focus-visible, #frame-switch button:focus-visible { outline: 4px solid #fff; box-shadow: 0 0 0 8px #23264d; }
-@container flower-shop (max-width: 359px) { #lab { width: 78px; padding: 6px 4px; } }
+#lab:active, #city:active { transform: translateY(3px); box-shadow: none; }
+#lab:focus-visible, #city:focus-visible, .is-using-controls #city:focus, #frame-switch button:focus-visible { outline: 4px solid #fff; box-shadow: 0 0 0 8px #23264d; }
+@container flower-shop (max-width: 359px) { #lab, #city { width: 78px; padding: 6px 4px; } }
 
 #frame-switch { position: fixed; top: 12px; right: 16px; z-index: 5; display: flex; gap: 6px; }
 #frame-switch button {
@@ -439,6 +439,8 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 @media (prefers-reduced-motion: reduce) {
   .flower-shop *, .flower-shop *::before { animation: none !important; transition: none !important; }
 }
+.is-motion-reduced *, .is-motion-reduced *::before { animation: none !important; transition: none !important; }
+.flower-shop[inert] *, .flower-shop[inert] *::before { animation-play-state: paused !important; }
 </style>
 </head>
 <body>
@@ -771,6 +773,7 @@ const FlowerShopGame = (() => {
   let storedState = createInitialState();
   let isProgressKept = false;
   let refreshGame = () => {};
+  let notifyStateChange = () => {};
 
   /** Returns a copy of the whole game state. */
   function loadState() {
@@ -780,10 +783,21 @@ const FlowerShopGame = (() => {
   /** Replaces the whole game state with a copy of the given one. */
   function saveState(nextState) {
     storedState = structuredClone(nextState);
+    notifyStateChange();
     if (!isProgressKept) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(storedState));
     } catch {}
+  }
+
+  /** Calls the listener after every state change. */
+  function watchState(listener) {
+    notifyStateChange = listener;
+  }
+
+  /** Lists the ids of every seed and plant. */
+  function listCatalog() {
+    return { seeds: [...seedById.keys()], plants: [...plantById.keys()] };
   }
 
   const asList = (value) => Array.isArray(value) ? value : [];
@@ -864,10 +878,11 @@ const FlowerShopGame = (() => {
     triangles: { size: 24, draw: (color) => `<path d="M6 1L12 11H0ZM18 13L24 23H12Z" fill="${color}"/>` }
   };
   const patternId = (seed) => `flower-shop-${seed.pattern}`;
-  const drawPatternDefinitions = () => `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${seeds.map((seed) => {
+  const drawPatterns = (patternSeeds) => `<defs>${patternSeeds.map((seed) => {
     const tile = patternTiles[seed.pattern];
     return `<pattern id="${patternId(seed)}" width="${tile.size}" height="${tile.size}" patternUnits="userSpaceOnUse">${tile.draw(seed.markColor)}</pattern>`;
-  }).join("")}</defs></svg>`;
+  }).join("")}</defs>`;
+  const drawPatternDefinitions = () => `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${drawPatterns(seeds)}</svg>`;
 
   const fillsFor = (seed) => [seed.color, `url(#${patternId(seed)})`];
   const paintPath = (path, seed) => `${fillsFor(seed).map((fill) => `<path d="${path}" fill="${fill}"/>`).join("")}<path class="line" d="${path}" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
@@ -923,6 +938,12 @@ const FlowerShopGame = (() => {
     </g>`;
   };
   const drawPlant = (plant, isSilhouette = false) => `<svg viewBox="0 0 200 244" aria-hidden="true"${isSilhouette ? ' class="is-silhouette"' : ""}>${drawPlantParts(plant)}</svg>`;
+
+  /** Draws a plant as a standalone SVG image with a transparent background. */
+  function drawPlantImage(plantId) {
+    const plant = plantById.get(plantId);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="488" viewBox="0 0 200 244">${drawPatterns([seedById.get(plant.colorFrom)])}${drawPlantParts(plant)}</svg>`;
+  }
 
   const drawHead = (plant) => `<svg viewBox="-88 -92 176 176" aria-hidden="true">${headShapes[seedById.get(plant.shapeFrom).head](seedById.get(plant.colorFrom))}${drawFace(plant.mood)}</svg>`;
 
@@ -1175,6 +1196,7 @@ const FlowerShopGame = (() => {
       confetti: find(".fs-confetti")
     };
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const isMotionReduced = () => reducedMotion.matches || root.classList.contains("is-motion-reduced");
     const playMelody = createSoundPlayer();
     const rendered = {};
     let isWide = false;
@@ -1190,7 +1212,7 @@ const FlowerShopGame = (() => {
       focusElement(".fs-card .fs-primary");
     };
     const playSound = (melodyName) => {
-      if (loadState().soundOn) playMelody(melodyName);
+      if (loadState().soundOn && !root.inert) playMelody(melodyName);
     };
     const renderOnce = (key, value, draw) => {
       if (rendered[key] === value) return;
@@ -1398,7 +1420,7 @@ const FlowerShopGame = (() => {
     }
 
     const showConfetti = (pieceCount) => {
-      if (reducedMotion.matches) return;
+      if (isMotionReduced()) return;
       const colors = ["#ffc629", "#7ccf4f", "#e5342b", "#4fbfe6", "#ffffff"];
       const corners = ["50%", "50% 0", "4px"];
       elements.confetti.innerHTML = Array.from({ length: pieceCount }, (_, index) => {
@@ -1411,7 +1433,7 @@ const FlowerShopGame = (() => {
     };
 
     const focusElement = (selector) => find(selector)?.focus({ preventScroll: true });
-    const wait = (callback, duration, reducedDuration) => setTimeout(callback, reducedMotion.matches ? reducedDuration : duration);
+    const wait = (callback, duration, reducedDuration) => setTimeout(callback, isMotionReduced() ? reducedDuration : duration);
     const clearPot = (message = florist.empty) => updateState({ slots: [null, null], plantId: null, message });
 
     const placeMessage = {
@@ -1710,6 +1732,7 @@ const FlowerShopGame = (() => {
       }
       const origin = current.getBoundingClientRect();
       const isHorizontal = key === "ArrowLeft" || key === "ArrowRight";
+      const headerRow = current.closest(".fs-header-row");
       const sign = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
       const nearest = buttons.reduce((best, button) => {
         const box = button.getBoundingClientRect();
@@ -1721,7 +1744,7 @@ const FlowerShopGame = (() => {
           ? Math.max(0, box.top - origin.bottom, origin.top - box.bottom)
           : Math.max(0, box.left - origin.right, origin.left - box.right);
         const score = forward + gap * (isHorizontal ? 40 : 8) + sideways * .2;
-        const isReachable = forward > 8 && (!isHorizontal || gap < 60);
+        const isReachable = forward > 8 && (!isHorizontal || (gap < 60 && button.closest(".fs-header-row") === headerRow));
         return isReachable && score < best.score ? { button, score } : best;
       }, { button: null, score: Infinity });
       nearest.button?.focus();
@@ -1761,15 +1784,20 @@ const FlowerShopGame = (() => {
     updateState(hasProgress ? { message: messageFor(resumedState) } : {});
   }
 
-  return { mount, loadState, saveState, restoreState, keepProgress, findPlant, giveSeed };
+  return { mount, loadState, saveState, watchState, restoreState, keepProgress, findPlant, giveSeed, listCatalog, drawPlantImage };
 })();
 </script>
 
 <script src="frame.js"></script>
+<script src="embed.js"></script>
 <script>
-FlowerShopGame.keepProgress();
-FlowerShopGame.mount(document.getElementById("game"));
-FlowerShopFrame.start(document.getElementById("game"));
+if (FlowerShopEmbed.isEmbedded()) {
+  FlowerShopEmbed.start(document.getElementById("game"));
+} else {
+  FlowerShopGame.keepProgress();
+  FlowerShopGame.mount(document.getElementById("game"));
+  FlowerShopFrame.start(document.getElementById("game"));
+}
 </script>
 </body>
 </html>

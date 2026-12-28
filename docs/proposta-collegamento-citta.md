@@ -1,6 +1,6 @@
 # Il vaso di Vasco in Top Pop Ville: proposta di collegamento
 
-27 dicembre 2026. È solo una proposta: nella città non è stato cambiato niente.
+27 dicembre 2026, aggiornata il 28. La parte del gioco è fatta: vale il protocollo in `integrazione/PROTOCOLLO.md`. Nella città da qui non è stato cambiato niente.
 
 Il gioco dei fiori entra in città nello stesso modo di Top-Pet: resta un gioco a sé, si apre a tutto schermo sopra la città e, quando si chiude, la città ritrova il giocatore dov'era.
 
@@ -19,7 +19,6 @@ Fiorenza sta in città, accanto alla porta del negozio. Oggi la sua scheda la fa
 - **Il sì di Mara.** Nelle note della città l'incrocio dei fiori è un'idea "non ancora approvata".
 - **La chiusura della F2**, che è in corso.
 - **Top-Pet già collegato.** È il primo gioco ospite: i fiori riusano la stessa strada.
-- **Un repository per il gioco dei fiori.** Oggi è un solo file in una cartella provvisoria.
 
 ## Decisioni da prendere
 
@@ -77,7 +76,7 @@ flowerShop: { state: FlowerShopState | null; seeds: string[] }
 
 ### I vasi in città
 
-`garden` è un elenco di sei posti, ognuno con l'id di una pianta o `null`. I fiori restano in 2D: ogni pianta è una figurina piatta con lo sfondo trasparente, infilata nel vaso e sempre girata verso chi guarda. Non serve modellare nessuna pianta in 3D. Lo script di copia esporta dal gioco un'immagine per ognuna delle 66 piante, `flowers/<id>.png`, e la città carica solo quelle nei vasi. Un id sconosciuto, o un'immagine che manca, lascia il vaso vuoto.
+`garden` è un elenco di sei posti, ognuno con l'id di una pianta o `null`. I fiori restano in 2D: ogni pianta è una figurina piatta con lo sfondo trasparente, infilata nel vaso e sempre girata verso chi guarda. Non serve modellare nessuna pianta in 3D. Lo script di copia esporta dal gioco un'immagine per ognuna delle 66 piante, `flowers/<id>.svg`, e la città carica solo quelle nei vasi. Un id sconosciuto, o un'immagine che manca, lascia il vaso vuoto.
 
 `potStyles` ha gli stessi sei posti e dice che vaso c'è in ognuno: `null` è il vaso classico, gli altri si vincono nelle gite. Sono `forest` (tronco), `park` (palla), `river` (barchetta), `countryside` (secchio) e `mountain` (scarpone). In 3D si fanno solo questi sei vasi. Uno stile sconosciuto diventa il vaso classico.
 
@@ -96,13 +95,13 @@ Un limite: con una finestra del computer alta solo 560 px la cornice del telefon
 
 ## Il lavoro
 
-**Nel gioco dei fiori**
+**Nel gioco dei fiori: fatto il 28 dicembre 2026**
 
 1. Modalità incorporata: messaggi, pulsante "Torna in città", suoni e movimento ridotto decisi dalla città.
-2. Un avviso a ogni cambiamento di stato. Oggi non c'è.
+2. Un avviso a ogni cambiamento di stato.
 3. Controllo dello stato ricevuto: i pezzi rovinati si correggono, e un gioco chiuso a metà crescita riparte da fermo.
-4. Tasti della console: le frecce e Esc funzionano già da tastiera, vanno collegati ai messaggi `key`. A preme il pulsante scelto, B torna indietro.
-5. Caratteri dentro il gioco: oggi arrivano da Google Fonts, quindi senza rete non si caricano.
+4. Tasti della console: arrivano con i messaggi `key`. A preme il pulsante scelto, B torna indietro.
+5. Caratteri dentro il gioco, senza Google Fonts.
 6. Ponte `flower-shop-bridge.ts` e script di copia, sul modello di quelli di Top-Pet. Lo script esporta anche le 66 immagini dei fiori.
 
 **In città, dopo il sì**
@@ -128,4 +127,6 @@ I primi tre passi bastano per giocare dalla città. Storia e vasi possono arriva
 
 **Letto nei file, il 27 dicembre 2026:** salvataggi, visite, schede del fioraio e di Fiorenza e note di Top Pop Ville (commit `12c2a3d`); protocollo, ponte e script di Top-Pet; codice del gioco dei fiori.
 
-**Non provato:** il collegamento non esiste ancora, quindi nessun messaggio è stato scambiato davvero. Anche il ponte di Top-Pet è stato solo letto.
+**Provato il 28 dicembre 2026** con una città finta (`integrazione/prova.html`): apertura, chiusura, semi regalati, stato rovinato, tasti, pausa, movimento ridotto, misure da console e da telefono.
+
+**Non provato:** la città vera, il ponte `flower-shop-bridge.ts` in funzione (controllati solo i tipi), un telefono vero, il gioco senza rete.
