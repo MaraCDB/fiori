@@ -235,7 +235,15 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 .fs-slot svg { width: calc(var(--pot-width) * .242); height: auto; aspect-ratio: 1; }
 
 .fs-counter { position: relative; z-index: 1; padding: 12px 12px 14px; background: var(--grass); border-top: 14px solid #d9945c; box-shadow: 0 -4px 0 var(--ink), inset 0 4px 0 var(--ink); }
-.fs-seeds { display: grid; grid-template-columns: repeat(auto-fit, min(84px, 20% - 7px)); justify-content: center; align-content: start; gap: 8px; width: 100%; max-width: 780px; max-height: clamp(104px, 24cqh, 230px); margin: 0 auto 12px; padding: 4px 4px 8px; overflow-y: auto; scrollbar-width: thin; }
+.fs-tray { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 780px; margin: 0 auto 12px; }
+.fs-tray.is-long { grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; }
+.fs-seeds { display: grid; grid-template-columns: repeat(auto-fit, min(84px, 20% - 7px)); justify-content: center; align-content: start; gap: 8px; max-height: clamp(104px, 24cqh, 230px); padding: 4px 4px 8px; overflow-y: auto; scrollbar-width: none; }
+.fs-tray-arrows { display: none; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 0 8px; }
+.is-long .fs-tray-arrows { display: grid; }
+.flower-shop .fs-tray-arrow { display: grid; place-items: center; padding: 0; background: var(--yellow); border: 4px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); }
+.flower-shop .fs-tray-arrow:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.flower-shop .fs-tray-arrow[aria-disabled="true"] { opacity: .35; }
+.fs-tray-arrow svg { width: 24px; height: 24px; }
 .flower-shop:not(.is-garden) .fs-seeds { grid-template-columns: repeat(5, min(84px, 20% - 7px)); }
 .flower-shop .fs-seed {
   position: relative;
@@ -425,7 +433,7 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 @container flower-shop (min-width: 680px) {
   .fs-header-row { padding: 10px 20px 8px; }
   .fs-awning { height: 34px; }
-  .fs-seeds { margin-bottom: 16px; }
+  .fs-tray { margin-bottom: 16px; }
   .fs-bubble { font-size: 20px; margin-top: 8px; }
   .is-garden { --bubble-lines: 2; }
 
@@ -447,14 +455,16 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
   .fs-finds { padding: 4px 12px; }
   .fs-find:first-child svg { top: 16%; height: 84%; }
   .fs-counter { padding: 6px 10px 8px; border-top: 0; box-shadow: -4px 0 0 var(--ink); overflow: auto; align-content: safe center; }
-  .fs-seeds { max-height: calc(100cqh - 162px); margin-bottom: 10px; }
+  .fs-tray { margin-bottom: 10px; }
+  .fs-seeds { max-height: calc(100cqh - 162px); }
   .fs-card { display: grid; grid-template-columns: 40% 1fr; max-width: 640px; }
   .fs-card-picture { height: auto; min-height: 220px; border-bottom: 0; border-right: 5px solid var(--ink); border-radius: 24px 0 0 24px; }
 }
 @container flower-shop (max-width: 599px) and (max-height: 640px) and (orientation: portrait) {
   .fs-awning { height: 14px; }
   .fs-counter { padding-top: 6px; border-top-width: 8px; }
-  .fs-seeds { grid-template-columns: repeat(auto-fit, min(84px, 20% - 5px)); gap: 6px; max-height: 116px; margin-bottom: 9px; }
+  .fs-seeds { grid-template-columns: repeat(auto-fit, min(84px, 20% - 5px)); gap: 6px; max-height: 116px; }
+  .fs-tray { margin-bottom: 9px; }
   .fs-garden { padding-bottom: 6px; }
   .flower-shop .fs-cross { min-height: 48px; font-size: 24px; }
   .fs-tabs { gap: 2px; padding-inline: 2px; }
@@ -1195,6 +1205,12 @@ const FlowerShopGame = (() => {
 
   const drawAwning = () => `<svg class="fs-awning" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="flower-shop-awning" width="64" height="34" patternUnits="userSpaceOnUse"><g stroke="${INK}" stroke-width="4"><path d="M0 -4V14A16 16 0 0 0 32 14V-4Z" fill="#e5342b"/><path d="M32 -4V14A16 16 0 0 0 64 14V-4Z" fill="#ffffff"/></g></pattern></defs><rect width="100%" height="34" fill="#4fbfe6"/><rect width="100%" height="34" fill="url(#flower-shop-awning)"/><path d="M0 2H4000" stroke="${INK}" stroke-width="4"/></svg>`;
   const drawSpeaker = (isOn) => `<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 10H8L15 4V24L8 18H3Z" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="${isOn ? "M19 9Q23 14 19 19M22 5Q29 14 22 23" : "M19 10L26 18M26 10L19 18"}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></svg>`;
+  /** Tells in which directions a scrolling element still hides content. Ignores leftovers of one pixel. */
+  const findScrollDirections = ({ scrollTop, clientHeight, scrollHeight }) => ({
+    up: scrollTop > 1,
+    down: scrollHeight - clientHeight - scrollTop > 1
+  });
+  const drawTrayArrow = (direction, label, path) => `<button type="button" class="fs-tray-arrow" data-action="scroll-tray" data-direction="${direction}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}" fill="none" stroke="${INK}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const drawTick = () => `<svg class="fs-tick" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#ffffff" stroke="${INK}" stroke-width="3"/><path d="M8 13L12 17L19 9" fill="none" stroke="${INK}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   const createSoundPlayer = () => {
@@ -1251,7 +1267,7 @@ const FlowerShopGame = (() => {
           <div class="fs-garden">${Array.from({ length: GARDEN_POT_COUNT }, (_, index) => `<button type="button" class="fs-plot" data-action="select-pot" data-index="${index}"></button>`).join("")}</div>
         </section>
         <section class="fs-counter" aria-label="Bancone">
-          <div class="fs-seeds"></div>
+          <div class="fs-tray"><div class="fs-seeds"></div><div class="fs-tray-arrows">${drawTrayArrow("up", "Torna su nella lista", "M5 16L12 8L19 16")}${drawTrayArrow("down", "Vedi altri nella lista", "M5 8L12 16L19 8")}</div></div>
           <button type="button" class="fs-button fs-primary fs-cross" data-action="main"></button>
         </section>
       </main>
@@ -1289,6 +1305,8 @@ const FlowerShopGame = (() => {
       garden: find(".fs-garden"),
       plots: [...root.querySelectorAll(".fs-plot")],
       tray: find(".fs-seeds"),
+      trayFrame: find(".fs-tray"),
+      trayArrows: [...root.querySelectorAll(".fs-tray-arrow")],
       mainButton: find(".fs-cross"),
       soundButton: find('[data-action="toggle-sound"]'),
       mailbox: find(".fs-mailbox"),
@@ -1308,6 +1326,18 @@ const FlowerShopGame = (() => {
       startPanel: find(".fs-start-panel")
     };
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateTrayArrows = () => {
+      const scrollable = findScrollDirections(elements.tray);
+      elements.trayArrows.forEach((arrow) => arrow.setAttribute("aria-disabled", !scrollable[arrow.dataset.direction]));
+    };
+    const fitTray = () => {
+      const { scrollTop } = elements.tray;
+      elements.trayFrame.classList.remove("is-long");
+      const { up, down } = findScrollDirections(elements.tray);
+      elements.trayFrame.classList.toggle("is-long", up || down);
+      elements.tray.scrollTop = scrollTop;
+      updateTrayArrows();
+    };
     const isMotionReduced = () => reducedMotion.matches || root.classList.contains("is-motion-reduced");
     const playMelody = createSoundPlayer();
     const rendered = {};
@@ -1494,6 +1524,7 @@ const FlowerShopGame = (() => {
 
       renderOnce("tray", [place, state.discovered, state.foundSeeds, state.exploredPlaces].join("|"), () => {
         elements.tray.innerHTML = drawTray[place](state);
+        fitTray();
       });
       const chosenSeeds = isCrossing ? state.slots : [nursery.seedId];
       elements.tray.querySelectorAll("[data-seed]").forEach((tile) => tile.setAttribute("aria-pressed", chosenSeeds.includes(tile.dataset.seed)));
@@ -1764,6 +1795,10 @@ const FlowerShopGame = (() => {
         find(".fs-seeds").scrollTo(0, 0);
         focusElement(`.fs-tab[data-place="${place}"]`);
       },
+      "scroll-tray": ({ direction }) => elements.tray.scrollBy({
+        top: elements.tray.clientHeight * (direction === "down" ? .8 : -.8),
+        behavior: isMotionReduced() ? "auto" : "smooth"
+      }),
       "choose-seed": ({ seed: seedId }) => chooseSeed[loadState().place](seedById.get(seedId)),
       main: () => pressMain[loadState().place](),
       "empty-slot": ({ index }) => {
@@ -1881,8 +1916,9 @@ const FlowerShopGame = (() => {
     const moveFocus = (key) => {
       const isStartShown = elements.start?.hidden === false;
       const layer = isStartShown ? elements.start : loadState().card ? elements.cardLayer : root;
-      const buttons = [...layer.querySelectorAll("button")].filter((button) => button.offsetParent && !button.closest("[inert]"));
       const current = root.ownerDocument.activeElement;
+      const isIdleArrow = (button) => button !== current && button.matches('.fs-tray-arrow[aria-disabled="true"]');
+      const buttons = [...layer.querySelectorAll("button")].filter((button) => button.offsetParent && !button.closest("[inert]") && !isIdleArrow(button));
       if (!buttons.includes(current)) {
         (buttons.find((button) => button.matches(".fs-seed, .fs-entry, .fs-find")) ?? buttons[0])?.focus();
         return;
@@ -1890,6 +1926,7 @@ const FlowerShopGame = (() => {
       const origin = current.getBoundingClientRect();
       const isHorizontal = key === "ArrowLeft" || key === "ArrowRight";
       const headerRow = current.closest(".fs-header-row");
+      const isLeavingTiles = !isHorizontal && current.matches(".fs-tray-arrow");
       const sign = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
       const nearest = buttons.reduce((best, button) => {
         const box = button.getBoundingClientRect();
@@ -1901,7 +1938,7 @@ const FlowerShopGame = (() => {
           ? Math.max(0, box.top - origin.bottom, origin.top - box.bottom)
           : Math.max(0, box.left - origin.right, origin.left - box.right);
         const score = forward + gap * (isHorizontal ? 40 : 8) + sideways * .2;
-        const isReachable = forward > 8 && (!isHorizontal || (gap < 60 && button.closest(".fs-header-row") === headerRow));
+        const isReachable = forward > 8 && !(isLeavingTiles && button.matches(".fs-seed")) && (!isHorizontal || (gap < 60 && button.closest(".fs-header-row") === headerRow));
         return isReachable && score < best.score ? { button, score } : best;
       }, { button: null, score: Infinity });
       nearest.button?.focus();
@@ -1933,7 +1970,9 @@ const FlowerShopGame = (() => {
       if (button && loadState().phase === "idle") actions[button.dataset.action](button.dataset);
     });
     root.ownerDocument.addEventListener("keydown", handleKeydown);
+    elements.tray.addEventListener("scroll", updateTrayArrows, { passive: true });
     new ResizeObserver(([entry]) => {
+      fitTray();
       const nextIsWide = entry.contentRect.width >= WIDE_MIN_WIDTH && entry.contentRect.height >= WIDE_MIN_HEIGHT;
       if (nextIsWide === isWide) return;
       isWide = nextIsWide;
@@ -1945,7 +1984,7 @@ const FlowerShopGame = (() => {
     updateState(hasProgress() ? { message: messageFor(resumedState) } : {});
   }
 
-  return { mount, loadState, saveState, watchState, restoreState, keepProgress, findPlant, giveSeed, hasProgress, clearProgress, listCatalog, drawPlantImage };
+  return { mount, loadState, saveState, watchState, restoreState, keepProgress, findPlant, giveSeed, hasProgress, clearProgress, listCatalog, drawPlantImage, findScrollDirections };
 })();
 </script>
 
