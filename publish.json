@@ -4,6 +4,6 @@
     "name": "Il vaso di Vasco",
     "logo": "assets/logo-card.webp",
     "color": "#F9A8C9",
-    "inDevelopment": true
+    "inDevelopment": false
   }
 }
