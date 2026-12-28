@@ -322,7 +322,7 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 
 .fs-guide { display: none; }
 .is-garden .fs-scene { grid-template-columns: 70px minmax(0, 1fr); column-gap: 16px; background: var(--sky); }
-.is-garden .fs-scene::before { content: ""; grid-area: 2 / 1 / 3 / -1; margin: -4px -12px 0; background: var(--green); border-top: 4px solid var(--ink); }
+.is-garden .fs-scene::before { content: ""; grid-area: 2 / 1 / 3 / -1; margin: -4px -12px 0; background: var(--green) url("garden.jpg") top / cover; border-top: 4px solid var(--ink); }
 .is-garden .fs-guide { display: block; align-self: end; }
 .fs-guide svg { width: 100%; height: auto; }
 .is-garden .fs-bubble, .fs-expedition .fs-bubble { justify-self: start; align-self: center; }
@@ -330,7 +330,7 @@ body:is([data-frame="phone"], [data-frame="console"]) { display: grid; place-ite
 .fs-garden { grid-area: 2 / 1 / 3 / -1; justify-self: center; width: 100%; max-width: 720px; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px 0 14px; }
 .flower-shop .fs-plot { position: relative; min-height: 0; border: 4px solid transparent; border-radius: 20px; }
 .flower-shop .fs-plot[aria-pressed="true"] { background: var(--white); border-color: var(--ink); }
-.fs-plot svg { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+.fs-plot svg { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); overflow: visible; }
 
 .flower-shop .fs-seed.is-locked { background: var(--sky); border-style: dashed; box-shadow: none; }
 .fs-tray-empty { grid-column: 1 / -1; padding: 18px 8px; text-align: center; font-weight: 600; }
@@ -1000,7 +1000,7 @@ const FlowerShopGame = (() => {
     countryside: '<path d="M44 240H156L142 306H58Z" fill="#c3ccd8"/><path d="M50 268H150M54 288H146" fill="none" class="line" stroke-width="5"/><path d="M44 244C44 300 156 300 156 244" fill="none" class="line" stroke-width="5"/><ellipse cx="100" cy="240" rx="58" ry="13" fill="#b8733a"/>',
     mountain: '<path d="M60 240H138V266C172 264 192 276 192 298H60Z" fill="#b8733a"/><path d="M54 294H196V308H54Z" fill="#ffc629"/><path d="M112 256H138M112 270H142M120 283H152" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><ellipse cx="99" cy="240" rx="42" ry="11" fill="#ffe9c2"/>'
   };
-  const drawGardenPot = (plant, potStyle) => `<svg viewBox="0 0 200 312" aria-hidden="true"><g stroke="${INK}" stroke-width="6" stroke-linejoin="round">${potShapes[potStyle ?? "classic"]}</g>${plant ? drawPlantParts(plant) : ""}${plant && !potStyle ? `<g stroke="${INK}" stroke-width="6" stroke-linejoin="round">${potShapes.classic}</g>` : ""}</svg>`;
+  const drawGardenPot = (plant, potStyle) => `<svg viewBox="0 0 200 312" aria-hidden="true"><ellipse cx="100" cy="306" rx="80" ry="10" fill="${INK}" opacity=".22"/><g stroke="${INK}" stroke-width="6" stroke-linejoin="round">${potShapes[potStyle ?? "classic"]}</g>${plant ? drawPlantParts(plant) : ""}${plant && !potStyle ? `<g stroke="${INK}" stroke-width="6" stroke-linejoin="round">${potShapes.classic}</g>` : ""}</svg>`;
 
   const drawEmptyPot = (potStyle) => `<svg viewBox="0 210 206 106" aria-hidden="true"><g stroke="${INK}" stroke-width="6" stroke-linejoin="round">${potShapes[potStyle]}</g></svg>`;
   const drawMailbox = () => `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g stroke="${INK}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"><path d="M15 23H20V32H15Z" fill="#b8733a"/><path d="M3 24V15Q3 9 9 9H25Q31 9 31 15V24Z" fill="#e5342b"/><path d="M3 24V15Q3 9 9 9Q15 9 15 15V24Z" fill="#ffe9c2"/><path d="M7 17H11" fill="none"/><path class="fs-flag" d="M23 16V2H31V8H23" fill="#ffffff"/></g></svg>`;

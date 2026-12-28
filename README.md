@@ -10,6 +10,7 @@ Indirizzo: https://lab.maramelchiori.it/fiori/
 |---|---|
 | `site/index.html` | tutto il gioco: pagina, stili, disegni e codice |
 | `site/frame.js` | cornici Console e Telefono, comandi della console, posto del bottone "Torna al Lab" |
+| `site/garden.jpg` | prato dietro ai vasi del giardino, immagine fornita da chi cura il progetto |
 | `site/font/` | Bagel Fat One e Lexend, licenza SIL Open Font License 1.1 |
 | `assets/` | immagine per lo scaffale del Lab |
 | `docs/proposta-collegamento-citta.md` | proposta di collegamento con Top Pop Ville, non ancora approvata |

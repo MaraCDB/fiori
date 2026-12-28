@@ -107,7 +107,7 @@ Un limite: con una finestra del computer alta solo 560 px la cornice del telefon
 
 **In città, dopo il sì**
 
-1. Copia del gioco in `public/flower-shop`, disponibile anche senza rete.
+1. Copia del gioco in `public/flower-shop`, con `garden.jpg` accanto alla pagina, disponibile anche senza rete.
 2. Nuovo campo nel salvataggio, con prova sui salvataggi vecchi.
 3. La casetta che si apre, con il banco e Vasco. Toccare Vasco apre il gioco. Oggi `use-visits.ts` conosce tre esiti: storia, ingresso in un luogo, frase. Il gioco ospite è il quarto. Intanto il 3D si ferma.
 4. Storia "Il girasole testardo" e semi regalati.
